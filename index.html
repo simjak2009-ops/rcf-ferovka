@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RCF – Regionálna cigánska férovka</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-arena: #090a0d;
+      --bg-panel: rgba(17, 19, 25, 0.88);
+      --gold-light: #f6d37a;
+      --gold-mid: #d49b27;
+      --gold-dark: #7d520b;
+      --steel-light: #e5e7eb;
+      --steel-mid: #8b929e;
+      --steel-dark: #373c46;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-arena);
+      color: #f3f4f6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Bebas Neue', Impact, sans-serif;
+      letter-spacing: 0.06em;
+    }
+
+    .arena-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 65% 45% at 18% 8%, rgba(246, 211, 122, 0.16), transparent 65%),
+        radial-gradient(ellipse 65% 45% at 82% 8%, rgba(212, 155, 39, 0.14), transparent 65%),
+        radial-gradient(ellipse 80% 55% at 50% 45%, rgba(45, 52, 66, 0.35), rgba(9, 10, 13, 0.98) 78%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 48px
+        );
+    }
+
+    .spotlight-left {
+      position: fixed;
+      top: -120px;
+      left: 8%;
+      width: 420px;
+      height: 520px;
+      z-index: 0;
+      pointer-events: none;
+      background: conic-gradient(from 150deg at 50% 0%, transparent 0deg, rgba(246, 211, 122, 0.11) 25deg, transparent 52deg);
+      filter: blur(18px);
+      animation: beamPulse 6s ease-in-out infinite alternate;
+    }
+
+    .spotlight-right {
+      position: fixed;
+      top: -120px;
+      right: 8%;
+      width: 420px;
+      height: 520px;
+      z-index: 0;
+      pointer-events: none;
+      background: conic-gradient(from 188deg at 50% 0%, transparent 0deg, rgba(246, 211, 122, 0.11) 25deg, transparent 52deg);
+      filter: blur(18px);
+      animation: beamPulse 7s ease-in-out infinite alternate-reverse;
+    }
+
+    .smoke-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 25% 75%, rgba(160, 170, 190, 0.08), transparent 45%),
+        radial-gradient(circle at 75% 65%, rgba(212, 155, 39, 0.06), transparent 50%),
+        radial-gradient(circle at 50% 90%, rgba(120, 130, 150, 0.09), transparent 55%);
+      filter: blur(28px);
+      animation: smokeDrift 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes beamPulse {
+      0% { opacity: 0.65; transform: translateY(0px) scale(1); }
+      100% { opacity: 1; transform: translateY(8px) scale(1.04); }
+    }
+
+    @keyframes smokeDrift {
+      0% { transform: translateX(-2%) translateY(0px); }
+      100% { transform: translateX(2%) translateY(-10px); }
+    }
+
+    .rcf-metal-title {
+      background: linear-gradient(180deg, #ffffff 0%, #d1d5db 28%, #7b828e 52%, #f6d37a 76%, #b88119 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 24px rgba(212, 155, 39, 0.25));
+    }
+
+    .rcf-badge-frame {
+      background: linear-gradient(135deg, rgba(246, 211, 122, 0.45), rgba(55, 60, 70, 0.65), rgba(212, 155, 39, 0.4));
+      padding: 1px;
+      border-radius: 1rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    .rcf-panel {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 1rem;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .vs-badge {
+      background: linear-gradient(145deg, #f6d37a 0%, #c98d1d 48%, #5e3c05 100%);
+      color: #0b0c10;
+      box-shadow: 0 0 28px rgba(212, 155, 39, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f6d37a 0%, #d49b27 55%, #9e6b11 100%);
+      color: #090a0d;
+      font-weight: 800;
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 6px 20px rgba(212, 155, 39, 0.3);
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 26px rgba(212, 155, 39, 0.45);
+    }
+
+    .btn-gold:active {
+      transform: translateY(0px);
+    }
+
+    ::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 17, 22, 0.8);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 155, 39, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(212, 155, 39, 0.6);
+    }
+  </style>
+</head>
+<body>
+  <div class="arena-bg" aria-hidden="true"></div>
+  <div class="spotlight-left" aria-hidden="true"></div>
+  <div class="spotlight-right" aria-hidden="true"></div>
+  <div class="smoke-layer" aria-hidden="true"></div>
+
+  <div class="relative z-10 min-h-screen flex flex-col">
+    <header class="border-b border-white/10 bg-black/65 backdrop-blur-md sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <button
+            type="button"
+            onclick="switchView('zapasy')"
+            class="flex items-center gap-3 text-left group focus:outline-none"
+          >
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-300/20 via-zinc-800 to-black border border-amber-400/40 flex items-center justify-center shadow-lg shadow-amber-500/10 group-hover:border-amber-300 transition">
+              <span class="font-display text-2xl leading-none rcf-metal-title">RCF</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-display text-2xl sm:text-3xl leading-none rcf-metal-title tracking-wider">RCF</span>
+                <span class="hidden sm:inline-block text-[10px] uppercase tracking-widest px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30 font-semibold">
+                  Fight Card
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold tracking-wide text-zinc-300 uppercase">
+                Regionálna cigánska férovka
+              </p>
+            </div>
+          </button>
+
+          <div id="mobileAdminPill" class="md:hidden"></div>
+        </div>
+
+        <nav class="flex items-center gap-1.5 sm:gap-2 bg-zinc-950/90 p-1.5 rounded-xl border border-white/10 w-full md:w-auto justify-between md:justify-end" aria-label="Hlavná navigácia">
+          <button
+            id="nav-zapasy"
+            type="button"
+            onclick="switchView('zapasy')"
+            class="nav-btn flex-1 md:flex-initial px-3.5 sm:px-5 py-2 rounded-lg text-sm font-bold tracking-wide transition flex items-center justify-center gap-2"
+          >
+            <span>Zápasy</span>
+            <span id="badgeMatchesCount" class="text-[11px] px-1.5 py-0.5 rounded-full bg-white/10 text-zinc-200">0</span>
+          </button>
+
+          <button
+            id="nav-registracia"
+            type="button"
+            onclick="switchView('registracia')"
+            class="nav-btn flex-1 md:flex-initial px-3.5 sm:px-5 py-2 rounded-lg text-sm font-bold tracking-wide transition flex items-center justify-center gap-2"
+          >
+            <span>Registrácia</span>
+          </button>
+
+          <button
+            id="nav-sprava"
+            type="button"
+            onclick="switchView('sprava')"
+            class="nav-btn flex-1 md:flex-initial px-3.5 sm:px-5 py-2 rounded-lg text-sm font-bold tracking-wide transition flex items-center justify-center gap-2"
+          >
+            <span>Správa</span>
+            <span id="navLockIcon" class="text-xs opacity-80">🔒</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 pb-4">
+      <div class="rcf-badge-frame">
+        <div class="rounded-[15px] bg-gradient-to-r from-zinc-950 via-zinc-900/95 to-zinc-950 px-5 py-6 sm:px-8 sm:py-8 relative overflow-hidden">
+          <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-amber-400/10 blur-3xl pointer-events-none"></div>
+          <div class="absolute -left-12 -bottom-12 w-64 h-64 rounded-full bg-zinc-400/10 blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-widest">
+                  <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                  Oficiálna aréna RCF
+                </div>
+                <span id="syncStatusPill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-300 text-xs font-semibold">
+                  Online synchronizácia
+                </span>
+              </div>
+              <h1 class="font-display text-5xl sm:text-6xl md:text-7xl leading-none rcf-metal-title">
+                RCF – REGIONÁLNA CIGÁNSKA FÉROVKA
+              </h1>
+              <p class="text-zinc-400 text-sm sm:text-base mt-2 max-w-2xl">
+                Aktuálne vypísané súboje, váhové kategórie a zoznam zaregistrovaných zápasníkov spoločne na všetkých zariadeniach.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 shrink-0">
+              <div class="bg-black/55 border border-white/10 rounded-xl px-4 py-3 min-w-[130px]">
+                <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Aktívne zápasy</div>
+                <div id="statActiveMatches" class="font-display text-3xl sm:text-4xl text-amber-300 leading-tight mt-0.5">0</div>
+              </div>
+              <div class="bg-black/55 border border-white/10 rounded-xl px-4 py-3 min-w-[130px]">
+                <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Zaregistrovaní</div>
+                <div id="statRegisteredFighters" class="font-display text-3xl sm:text-4xl text-white leading-tight mt-0.5">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="toastContainer" class="max-w-7xl w-full mx-auto px-4 sm:px-6 mb-2 hidden">
+      <div id="toastBox" class="rounded-xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 border">
+        <span id="toastMessage"></span>
+        <button type="button" onclick="hideToast()" class="text-xs uppercase tracking-wider opacity-75 hover:opacity-100 font-bold">
+          Zavrieť
+        </button>
+      </div>
+    </div>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 pb-16 flex-1">
+      <!-- ==================== 1. ZÁPASY ==================== -->
+      <section id="view-zapasy" class="space-y-10">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-display text-3xl sm:text-4xl text-white tracking-wide">Aktuálne zápasy</h2>
+              <p class="text-xs sm:text-sm text-zinc-400">Dvojice zápasníkov postavené proti sebe s výškou, váhou a skóre.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onclick="refreshCloudState(true)"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/5 hover:bg-white/10 border border-white/15 text-zinc-200 transition"
+              >
+                Obnoviť dáta
+              </button>
+              <button
+                type="button"
+                onclick="switchView('registracia')"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/5 hover:bg-white/10 border border-white/15 text-amber-300 transition"
+              >
+                + Registrovať zápasníka
+              </button>
+            </div>
+          </div>
+
+          <div id="matchesList" class="space-y-5"></div>
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-end justify-between gap-2 mb-4">
+            <div>
+              <h2 class="font-display text-3xl sm:text-4xl text-white tracking-wide">Výsledky zápasov</h2>
+              <p class="text-xs sm:text-sm text-zinc-400">
+                Prehľad ukončených duelov a zaznamenaných výsledkov.
+              </p>
+            </div>
+            <span id="resultsCountLabel" class="text-xs font-semibold text-zinc-400">0 výsledkov</span>
+          </div>
+
+          <div id="resultsList" class="space-y-4"></div>
+        </div>
+
+        <div>
+          <div class="mb-4">
+            <h2 class="font-display text-3xl sm:text-4xl text-white tracking-wide">Tabuľky podľa váhových kategórií</h2>
+            <p class="text-xs sm:text-sm text-zinc-400">
+              Zápasníci sú automaticky zaradení do bojových divízií (napr. Lightweight, Welterweight, Heavyweight) podľa presnej váhy v kg a zoradení od najľahšieho po najťažšieho.
+            </p>
+          </div>
+
+          <div id="weightCategoriesGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-end justify-between gap-2 mb-4">
+            <div>
+              <h2 class="font-display text-3xl sm:text-4xl text-white tracking-wide">Zoznam zaregistrovaných zápasníkov</h2>
+              <p class="text-xs sm:text-sm text-zinc-400">
+                Verejný prehľad prihlásených bojovníkov.
+              </p>
+            </div>
+            <span id="publicFightersCountLabel" class="text-xs font-semibold text-zinc-400">0 zápasníkov</span>
+          </div>
+
+          <div id="publicFightersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. REGISTRÁCIA ==================== -->
+      <section id="view-registracia" class="hidden max-w-3xl mx-auto">
+        <div class="rcf-panel p-6 sm:p-8">
+          <div class="border-b border-white/10 pb-5 mb-6">
+            <span class="text-xs uppercase tracking-widest font-bold text-amber-400">Prihlásenie do klietky / ringu</span>
+            <h2 class="font-display text-4xl sm:text-5xl text-white mt-1">Registrácia zápasníka</h2>
+            <p class="text-sm text-zinc-400 mt-1">
+              Vyplň údaje a nahraj fotku. Fotografia sa automaticky upraví a zmenší v prehliadači, a hneď sa zaradíš do príslušnej váhovej kategórie.
+            </p>
+          </div>
+
+          <form id="registerForm" onsubmit="handleRegisterSubmit(event)" class="space-y-5">
+            <div>
+              <label for="regName" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+                Meno a priezvisko / prezývka *
+              </label>
+              <input
+                id="regName"
+                type="text"
+                required
+                placeholder="napr. Jozef 'Kováč' Horváth"
+                class="w-full rounded-xl bg-black/60 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400 transition"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="regHeight" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+                  Výška (cm) *
+                </label>
+                <input
+                  id="regHeight"
+                  type="number"
+                  min="120"
+                  max="240"
+                  required
+                  placeholder="180"
+                  class="w-full rounded-xl bg-black/60 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400 transition"
+                />
+              </div>
+
+              <div>
+                <label for="regWeight" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+                  Váha (kg) *
+                </label>
+                <input
+                  id="regWeight"
+                  type="number"
+                  step="0.1"
+                  min="35"
+                  max="250"
+                  required
+                  oninput="updateWeightCategoryPreview('regWeight', 'regCategoryPreview')"
+                  placeholder="75"
+                  class="w-full rounded-xl bg-black/60 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400 transition"
+                />
+              </div>
+
+              <div>
+                <span class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+                  Skóre (nepovinné)
+                </span>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label for="regWins" class="block text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-1">
+                      Výhra
+                    </label>
+                    <input
+                      id="regWins"
+                      type="number"
+                      min="0"
+                      max="999"
+                      step="1"
+                      placeholder="0"
+                      class="w-full rounded-xl bg-black/60 border border-white/15 px-2.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400 transition"
+                    />
+                  </div>
+                  <div>
+                    <label for="regLosses" class="block text-[10px] font-bold uppercase tracking-wider text-red-300 mb-1">
+                      Prehra
+                    </label>
+                    <input
+                      id="regLosses"
+                      type="number"
+                      min="0"
+                      max="999"
+                      step="1"
+                      placeholder="0"
+                      class="w-full rounded-xl bg-black/60 border border-white/15 px-2.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400 transition"
+                    />
+                  </div>
+                  <div>
+                    <label for="regDraws" class="block text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-1">
+                      Remíza
+                    </label>
+                    <input
+                      id="regDraws"
+                      type="number"
+                      min="0"
+                      max="999"
+                      step="1"
+                      placeholder="0"
+                      class="w-full rounded-xl bg-black/60 border border-white/15 px-2.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400 transition"
+                    />
+                  </div>
+                </div>
+                <p class="text-[11px] text-zinc-400 mt-1">
+                  Nastav šípkami <strong class="text-white">Výhra</strong>, <strong class="text-white">Prehra</strong> a <strong class="text-white">Remíza</strong> (predvolené <span class="font-mono">0-0-0</span>).
+                </p>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-amber-500/10 border border-amber-400/25 px-4 py-2.5 flex items-center justify-between text-xs sm:text-sm">
+              <span class="text-zinc-300">Automatická váhová divízia:</span>
+              <span id="regCategoryPreview" class="font-bold text-amber-300">Zadaj váhu</span>
+            </div>
+
+            <div>
+              <label for="regPhoto" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+                Fotografia zápasníka *
+              </label>
+              <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-xl bg-black/50 border border-dashed border-white/20 p-4">
+                <div class="w-24 h-24 rounded-xl bg-zinc-900 border border-white/10 overflow-hidden flex items-center justify-center shrink-0">
+                  <img id="regPhotoPreview" src="" alt="Náhľad fotky" class="w-full h-full object-cover hidden" />
+                  <span id="regPhotoPlaceholder" class="text-xs text-zinc-500 text-center px-2">Bez fotky</span>
+                </div>
+
+                <div class="flex-1 space-y-2">
+                  <input
+                    id="regPhoto"
+                    type="file"
+                    accept="image/*"
+                    required
+                    onchange="handlePhotoInputChange(event, 'regPhotoData', 'regPhotoPreview', 'regPhotoPlaceholder', 'regPhotoMeta')"
+                    class="block w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-black hover:file:bg-amber-300 cursor-pointer"
+                  />
+                  <p id="regPhotoMeta" class="text-xs text-zinc-400">
+                    Fotka sa automaticky zmenší (max. 640px) a komprimuje pred uložením.
+                  </p>
+                  <input id="regPhotoData" type="hidden" />
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row gap-3">
+              <button type="submit" class="btn-gold px-6 py-3 rounded-xl text-sm uppercase tracking-wider flex-1">
+                Potvrdiť registráciu
+              </button>
+              <button
+                type="button"
+                onclick="resetRegisterForm()"
+                class="px-5 py-3 rounded-xl text-sm font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-300 transition"
+              >
+                Vyčistiť formulár
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== 3. SPRÁVA ==================== -->
+      <section id="view-sprava" class="hidden space-y-8">
+        <div class="rcf-panel p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="font-display text-3xl sm:text-4xl text-white">Správa podujatia RCF</h2>
+              <span id="adminStatusBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+              Vytváranie zápasov, ručné pridávanie zápasníkov a odoberanie zápasov alebo bojovníkov.
+            </p>
+          </div>
+
+          <div id="adminAuthControls" class="flex flex-wrap items-center gap-2.5"></div>
+        </div>
+
+        <div id="adminLockedView" class="rcf-panel p-8 text-center max-w-xl mx-auto">
+          <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-amber-300 flex items-center justify-center text-2xl mx-auto mb-4">
+            🔒
+          </div>
+          <h3 class="font-display text-3xl text-white">Režim organizátora je zamknutý</h3>
+          <p class="text-sm text-zinc-400 mt-2">
+            Pre prístup k pridávaniu zápasov, ručnej registrácii a mazaniu zadaj prístupový PIN kód organizátora.
+          </p>
+
+          <form onsubmit="handlePinUnlock(event)" class="mt-5 flex flex-col sm:flex-row items-center justify-center gap-2.5 max-w-sm mx-auto">
+            <input
+              id="adminPinInput"
+              type="password"
+              inputmode="numeric"
+              placeholder="Zadaj PIN kód"
+              class="w-full sm:w-44 rounded-xl bg-black/70 border border-white/15 px-3.5 py-2.5 text-sm text-white text-center focus:outline-none focus:border-amber-400"
+            />
+            <button type="submit" class="btn-gold w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider">
+              Odomknúť PIN
+            </button>
+          </form>
+        </div>
+
+        <div id="adminUnlockedView" class="hidden space-y-8">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="rcf-panel p-6">
+              <h3 class="font-display text-3xl text-amber-300 mb-1">Vytvoriť nový zápas</h3>
+              <p class="text-xs text-zinc-400 mb-5">Vyber dvoch zaregistrovaných zápasníkov a voliteľne doplň dátum a miesto.</p>
+
+              <form id="createMatchForm" onsubmit="handleCreateMatch(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="fighterASelect" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+                      Zápasník 1 (ľavá strana) *
+                    </label>
+                    <select
+                      id="fighterASelect"
+                      required
+                      class="w-full rounded-xl bg-black/70 border border-white/15 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
+                    ></select>
+                  </div>
+
+                  <div>
+                    <label for="fighterBSelect" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+                      Zápasník 2 (pravá strana) *
+                    </label>
+                    <select
+                      id="fighterBSelect"
+                      required
+                      class="w-full rounded-xl bg-black/70 border border-white/15 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
+                    ></select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="matchDate" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+                      Dátum (nepovinné)
+                    </label>
+                    <input
+                      id="matchDate"
+                      type="text"
+                      placeholder="napr. 15. 5. 2026 o 19:00"
+                      class="w-full rounded-xl bg-black/70 border border-white/15 px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+
+                  <div>
+                    <label for="matchVenue" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+                      Miesto / aréna (nepovinné)
+                    </label>
+                    <input
+                      id="matchVenue"
+                      type="text"
+                      placeholder="napr. Mestská športová hala"
+                      class="w-full rounded-xl bg-black/70 border border-white/15 px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+                </div>
+
+                <button type="submit" class="btn-gold w-full py-3 rounded-xl text-xs sm:text-sm uppercase tracking-wider">
+                  Pridať zápas na kartu
+                </button>
+              </form>
+            </div>
+
+            <div class="rcf-panel p-6">
+              <h3 class="font-display text-3xl text-white mb-1">Ručne pridať zápasníka</h3>
+              <p class="text-xs text-zinc-400 mb-5">Priame pridanie bojovníka organizátorom vrátane automatického zmenšenia fotky.</p>
+
+              <form id="adminAddFighterForm" onsubmit="handleAdminAddFighter(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="admName" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+                      Meno *
+                    </label>
+                    <input
+                      id="admName"
+                      type="text"
+                      required
+                      placeholder="Meno zápasníka"
+                      class="w-full rounded-xl bg-black/70 border border-white/15 px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+                  <div>
+                    <label for="admContact" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+                      Poznámka / kontakt (nepovinné)
+                    </label>
+                    <input
+                      id="admContact"
+                      type="text"
+                      placeholder="Interná poznámka organizátora"
+                      class="w-full rounded-xl bg-black/70 border border-white/15 px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                  <div>
+                    <label for="admHeight" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+                      Výška (cm) *
+                    </label>
+                    <input
+                      id="admHeight"
+                      type="number"
+                      min="120"
+                      max="240"
+                      required
+                      placeholder="178"
+                      class="w-full rounded-xl bg-black/70 border border-white/15 px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+                  <div>
+                    <label for="admWeight" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+                      Váha (kg) *
+                    </label>
+                    <input
+                      id="admWeight"
+                      type="number"
+                      step="0.1"
+                      min="35"
+                      max="250"
+                      required
+                      placeholder="82"
+                      class="w-full rounded-xl bg-black/70 border border-white/15 px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+                  <div>
+                    <label for="admScore" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+                      Skóre (W-L-D)
+                    </label>
+                    <div class="grid grid-cols-3 gap-1.5">
+                      <input
+                        id="admWins"
+                        type="number"
+                        min="0"
+                        max="999"
+                        step="1"
+                        title="Výhra"
+                        placeholder="0"
+                        class="w-full rounded-xl bg-black/70 border border-white/15 px-2 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+                      />
+                      <input
+                        id="admLosses"
+                        type="number"
+                        min="0"
+                        max="999"
+                        step="1"
+                        title="Prehra"
+                        placeholder="0"
+                        class="w-full rounded-xl bg-black/70 border border-white/15 px-2 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+                      />
+                      <input
+                        id="admDraws"
+                        type="number"
+                        min="0"
+                        max="999"
+                        step="1"
+                        title="Remíza"
+                        placeholder="0"
+                        class="w-full rounded-xl bg-black/70 border border-white/15 px-2 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-3 rounded-xl bg-black/50 border border-white/10 p-3">
+                  <div class="w-14 h-14 rounded-lg bg-zinc-900 border border-white/10 overflow-hidden flex items-center justify-center shrink-0">
+                    <img id="admPhotoPreview" src="" alt="Náhľad" class="w-full h-full object-cover hidden" />
+                    <span id="admPhotoPlaceholder" class="text-[10px] text-zinc-500">Foto</span>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <input
+                      id="admPhoto"
+                      type="file"
+                      accept="image/*"
+                      required
+                      onchange="handlePhotoInputChange(event, 'admPhotoData', 'admPhotoPreview', 'admPhotoPlaceholder', 'admPhotoMeta')"
+                      class="block w-full text-xs text-zinc-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-white/15 file:text-white hover:file:bg-white/25 cursor-pointer"
+                    />
+                    <p id="admPhotoMeta" class="text-[11px] text-zinc-400 mt-1 truncate">Automatické zmenšenie na max. 640px.</p>
+                    <input id="admPhotoData" type="hidden" />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-extrabold uppercase tracking-wider bg-zinc-800 hover:bg-zinc-700 text-amber-300 border border-amber-400/30 transition"
+                >
+                  Uložiť zápasníka do databázy
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div class="rcf-panel p-6">
+            <h3 class="font-display text-3xl text-white mb-1">Správa vypísaných zápasov</h3>
+            <p class="text-xs text-zinc-400 mb-4">Zoznam aktuálnych duelov s možnosťou nastaviť ich výsledok alebo ich odstrániť.</p>
+            <div id="adminMatchesList" class="space-y-3"></div>
+          </div>
+
+          <div class="rcf-panel p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-display text-3xl text-white">Zaregistrovaní zápasníci</h3>
+                <p class="text-xs text-zinc-400">Viditeľné iba v režime správy. Odstránením zápasníka sa zmažú aj zápasy, v ktorých figuruje.</p>
+              </div>
+              <button
+                type="button"
+                onclick="clearAllDataConfirm()"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-red-950/60 hover:bg-red-900/70 text-red-300 border border-red-500/30 transition"
+              >
+                Vymazať všetky dáta
+              </button>
+            </div>
+
+            <div id="adminFightersList" class="overflow-x-auto"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-white/10 bg-black/70 py-5 px-4 sm:px-6 text-center text-xs text-zinc-500">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span class="font-semibold text-zinc-400">RCF – Regionálna cigánska férovka</span>
+        <span>Spoločné online ukladanie + záložný localStorage v prehliadači.</span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="rcf-panel max-w-md w-full p-6 border border-amber-400/25">
+      <h3 id="confirmModalTitle" class="font-display text-3xl text-white">Potvrdiť akciu</h3>
+      <p id="confirmModalText" class="text-sm text-zinc-300 mt-2"></p>
+      <div class="mt-6 flex justify-end gap-3">
+        <button
+          type="button"
+          onclick="closeConfirmModal()"
+          class="px-4 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-zinc-200 transition"
+        >
+          Zrušiť
+        </button>
+        <button
+          id="confirmModalActionBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-red-600 hover:bg-red-500 text-white transition"
+        >
+          Potvrdiť
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      FIGHTERS: 'rcf_fighters_v1',
+      MATCHES: 'rcf_matches_v1',
+      ADMIN_UNLOCKED: 'rcf_admin_unlocked_v1',
+      UPDATED_AT: 'rcf_updated_at_v1',
+      BLOB_ID: 'rcf_shared_blob_id_v1'
+    };
+
+    const ADMIN_PIN = '2026';
+    const DEFAULT_SHARED_ROOM = 'rcf-regionalna-ferovka-2026';
+    const JSONBLOB_API = 'https://jsonblob.com/api/jsonBlob';
+
+    const WEIGHT_CATEGORIES = [
+      { id: 'strawweight', label: 'Strawweight', rangeText: 'Do 52,2 kg', min: -Infinity, max: 52.2 },
+      { id: 'flyweight', label: 'Flyweight', rangeText: '52,2 – 56,7 kg', min: 52.2, max: 56.7 },
+      { id: 'bantamweight', label: 'Bantamweight', rangeText: '56,7 – 61,2 kg', min: 56.7, max: 61.2 },
+      { id: 'featherweight', label: 'Featherweight', rangeText: '61,2 – 65,8 kg', min: 61.2, max: 65.8 },
+      { id: 'lightweight', label: 'Lightweight', rangeText: '65,8 – 70,3 kg', min: 65.8, max: 70.3 },
+      { id: 'welterweight', label: 'Welterweight', rangeText: '70,3 – 77,1 kg', min: 70.3, max: 77.1 },
+      { id: 'middleweight', label: 'Middleweight', rangeText: '77,1 – 83,9 kg', min: 77.1, max: 83.9 },
+      { id: 'light_heavyweight', label: 'Light Heavyweight', rangeText: '83,9 – 93,0 kg', min: 83.9, max: 93.0 },
+      { id: 'heavyweight', label: 'Heavyweight', rangeText: '93,0 – 120,2 kg', min: 93.0, max: 120.2 },
+      { id: 'super_heavyweight', label: 'Super Heavyweight', rangeText: 'Nad 120,2 kg', min: 120.2, max: Infinity }
+    ];
+
+    let state = {
+      currentView: 'zapasy',
+      isAdmin: false,
+      fighters: [],
+      matches: [],
+      updatedAt: 0,
+      blobId: DEFAULT_SHARED_ROOM,
+      pendingConfirmCallback: null
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function setSyncPill(text, tone = 'neutral') {
+      const el = document.getElementById('syncStatusPill');
+      if (!el) return;
+      el.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ';
+      if (tone === 'ok') {
+        el.className += 'bg-emerald-500/10 border-emerald-400/30 text-emerald-300';
+      } else if (tone === 'warn') {
+        el.className += 'bg-amber-500/10 border-amber-400/30 text-amber-300';
+      } else {
+        el.className += 'bg-white/5 border-white/10 text-zinc-300';
+      }
+      el.textContent = text;
+    }
+
+    function getBlobIdFromUrlOrStorage() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const fromUrl = (params.get('room') || '').trim();
+        if (fromUrl) {
+          localStorage.setItem(STORAGE_KEYS.BLOB_ID, fromUrl);
+          return fromUrl;
+        }
+        const saved = (localStorage.getItem(STORAGE_KEYS.BLOB_ID) || '').trim();
+        return saved || DEFAULT_SHARED_ROOM;
+      } catch (e) {
+        return DEFAULT_SHARED_ROOM;
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.FIGHTERS, JSON.stringify(state.fighters));
+        localStorage.setItem(STORAGE_KEYS.MATCHES, JSON.stringify(state.matches));
+        localStorage.setItem(STORAGE_KEYS.ADMIN_UNLOCKED, JSON.stringify(Boolean(state.isAdmin)));
+        localStorage.setItem(STORAGE_KEYS.UPDATED_AT, String(state.updatedAt || Date.now()));
+        if (state.blobId) {
+          localStorage.setItem(STORAGE_KEYS.BLOB_ID, String(state.blobId));
+        }
+      } catch (err) {
+        showToast('Nepodarilo sa uložiť dáta do prehliadača (možný nedostatok miesta).', 'error');
+      }
+    }
+
+    async function ensureCloudBlobId(payload) {
+      const currentId = (state.blobId || '').trim();
+      const isHexBlobId = /^[a-f0-9-]{20,}$/i.test(currentId);
+
+      if (isHexBlobId) {
+        return currentId;
+      }
+
+      const createRes = await fetch(JSONBLOB_API, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!createRes.ok) {
+        throw new Error('Nepodarilo sa vytvoriť spoločné online úložisko.');
+      }
+
+      const locationHeader = createRes.headers.get('Location') || createRes.headers.get('X-JsonBlob') || '';
+      const matchedId = locationHeader.match(/([a-f0-9-]{20,})$/i)?.[1];
+      let createdId = matchedId || '';
+
+      if (!createdId) {
+        try {
+          const createdJson = await createRes.json();
+          createdId = String(createdJson?.id || '');
+        } catch (e) {
+          createdId = '';
+        }
+      }
+
+      if (createdId) {
+        state.blobId = createdId;
+        saveLocalState();
+      }
+
+      return createdId;
+    }
+
+    async function pushCloudState() {
+      state.updatedAt = Date.now();
+      saveLocalState();
+
+      const payload = {
+        room: DEFAULT_SHARED_ROOM,
+        fighters: state.fighters,
+        matches: state.matches,
+        updatedAt: state.updatedAt
+      };
+
+      try {
+        setSyncPill('Ukladám online...', 'warn');
+        const blobId = await ensureCloudBlobId(payload);
+
+        if (blobId) {
+          const putRes = await fetch(`${JSONBLOB_API}/${encodeURIComponent(blobId)}`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+
+          if (!putRes.ok) {
+            throw new Error('Chyba pri zápise do online úložiska.');
+          }
+        }
+
+        setSyncPill('Online synchronizácia aktívna', 'ok');
+      } catch (err) {
+        setSyncPill('Iba lokálne (offline záložný režim)', 'warn');
+      }
+    }
+
+    async function refreshCloudState(notifyUser = false) {
+      const currentId = (state.blobId || '').trim();
+      const isHexBlobId = /^[a-f0-9-]{20,}$/i.test(currentId);
+
+      try {
+        setSyncPill('Načítavam online dáta...', 'warn');
+
+        if (!isHexBlobId) {
+          setSyncPill('Online pripravené (uloží sa pri prvej zmene)', 'neutral');
+          if (notifyUser) showToast('Zatiaľ neboli uložené žiadne online dáta.', 'success');
+          return;
+        }
+
+        const res = await fetch(`${JSONBLOB_API}/${encodeURIComponent(currentId)}`, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          cache: 'no-store'
+        });
+
+        if (!res.ok) {
+          setSyncPill('Online pripravené', 'neutral');
+          if (notifyUser) showToast('Zatiaľ nie sú na serveri žiadne vzdialené dáta.', 'success');
+          return;
+        }
+
+        const data = await res.json();
+        const remoteUpdatedAt = Number(data?.updatedAt || 0);
+
+        if (Array.isArray(data?.fighters) && Array.isArray(data?.matches)) {
+          if (remoteUpdatedAt >= Number(state.updatedAt || 0)) {
+            state.fighters = data.fighters;
+            state.matches = data.matches;
+            state.updatedAt = remoteUpdatedAt || Date.now();
+            saveLocalState();
+            renderAll();
+          }
+        }
+
+        setSyncPill('Online synchronizácia aktívna', 'ok');
+        if (notifyUser) showToast('Dáta boli obnovené.', 'success');
+      } catch (err) {
+        setSyncPill('Iba lokálne (offline záložný režim)', 'warn');
+        if (notifyUser) showToast('Online obnovenie zlyhalo, zobrazujú sa lokálne dáta.', 'error');
+      }
+    }
+
+    function saveState() {
+      saveLocalState();
+      pushCloudState();
+    }
+
+    function loadState() {
+      state.blobId = getBlobIdFromUrlOrStorage();
+      try {
+        const rawFighters = localStorage.getItem(STORAGE_KEYS.FIGHTERS);
+        const rawMatches = localStorage.getItem(STORAGE_KEYS.MATCHES);
+        const rawAdmin = localStorage.getItem(STORAGE_KEYS.ADMIN_UNLOCKED);
+        const rawUpdated = localStorage.getItem(STORAGE_KEYS.UPDATED_AT);
+
+        const parsedFighters = rawFighters ? JSON.parse(rawFighters) : [];
+        const parsedMatches = rawMatches ? JSON.parse(rawMatches) : [];
+        const parsedAdmin = rawAdmin ? JSON.parse(rawAdmin) : false;
+
+        state.fighters = Array.isArray(parsedFighters) ? parsedFighters : [];
+        state.matches = Array.isArray(parsedMatches) ? parsedMatches : [];
+        state.isAdmin = Boolean(parsedAdmin);
+        state.updatedAt = Number(rawUpdated || 0);
+      } catch (err) {
+        state.fighters = [];
+        state.matches = [];
+        state.isAdmin = false;
+        state.updatedAt = 0;
+      }
+    }
+
+    function getWeightCategory(weightKg) {
+      const w = Number(weightKg);
+      if (Number.isNaN(w)) return WEIGHT_CATEGORIES[0];
+
+      for (let i = 0; i < WEIGHT_CATEGORIES.length; i++) {
+        const cat = WEIGHT_CATEGORIES[i];
+        const isLast = i === WEIGHT_CATEGORIES.length - 1;
+        if (isLast) {
+          if (w > cat.min) return cat;
+        } else if (w <= cat.max) {
+          return cat;
+        }
+      }
+
+      return WEIGHT_CATEGORIES[WEIGHT_CATEGORIES.length - 1];
+    }
+
+    function formatCategoryLabel(category) {
+      if (!category) return '';
+      return `${category.label} (${category.rangeText})`;
+    }
+
+    function updateWeightCategoryPreview(inputId, previewId) {
+      const val = parseFloat(document.getElementById(inputId)?.value);
+      const el = document.getElementById(previewId);
+      if (!el) return;
+      if (Number.isNaN(val) || val <= 0) {
+        el.textContent = 'Zadaj váhu';
+        return;
+      }
+      el.textContent = formatCategoryLabel(getWeightCategory(val));
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const box = document.getElementById('toastBox');
+      const msg = document.getElementById('toastMessage');
+      if (!container || !box || !msg) return;
+
+      box.className = 'rounded-xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 border ';
+      if (type === 'error') {
+        box.className += 'bg-red-950/85 border-red-500/40 text-red-200';
+      } else {
+        box.className += 'bg-emerald-950/85 border-emerald-400/40 text-emerald-200';
+      }
+
+      msg.textContent = message;
+      container.classList.remove('hidden');
+    }
+
+    function hideToast() {
+      document.getElementById('toastContainer')?.classList.add('hidden');
+    }
+
+    function openConfirmModal(title, text, onConfirm) {
+      state.pendingConfirmCallback = onConfirm;
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalText').textContent = text;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const btn = document.getElementById('confirmModalActionBtn');
+      btn.onclick = () => {
+        const fn = state.pendingConfirmCallback;
+        closeConfirmModal();
+        if (typeof fn === 'function') fn();
+      };
+    }
+
+    function closeConfirmModal() {
+      state.pendingConfirmCallback = null;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchView(viewName) {
+      state.currentView = viewName;
+
+      const views = ['zapasy', 'registracia', 'sprava'];
+      views.forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) {
+          if (v === viewName) el.classList.remove('hidden');
+          else el.classList.add('hidden');
+        }
+
+        const navBtn = document.getElementById(`nav-${v}`);
+        if (navBtn) {
+          if (v === viewName) {
+            navBtn.className =
+              'nav-btn flex-1 md:flex-initial px-3.5 sm:px-5 py-2 rounded-lg text-sm font-extrabold tracking-wide transition flex items-center justify-center gap-2 bg-gradient-to-r from-amber-300 to-amber-500 text-black shadow';
+          } else {
+            navBtn.className =
+              'nav-btn flex-1 md:flex-initial px-3.5 sm:px-5 py-2 rounded-lg text-sm font-bold tracking-wide transition flex items-center justify-center gap-2 text-zinc-300 hover:text-white hover:bg-white/5';
+          }
+        }
+      });
+
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resizeImageFile(file, maxSize = 640, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          reject(new Error('Vybraný súbor nie je platný obrázok.'));
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Nepodarilo sa načítať obrázok.'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Obrázok je poškodený.'));
+          img.onload = () => {
+            let { width, height } = img;
+
+            if (width > maxSize || height > maxSize) {
+              if (width > height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              reject(new Error('Canvas nie je podporovaný.'));
+              return;
+            }
+
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const approxKb = Math.round((dataUrl.length * 3) / 4 / 1024);
+
+            resolve({
+              dataUrl,
+              width,
+              height,
+              approxKb
+            });
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePhotoInputChange(event, hiddenInputId, previewImgId, placeholderId, metaId) {
+      const file = event.target.files?.[0];
+      const hiddenEl = document.getElementById(hiddenInputId);
+      const previewEl = document.getElementById(previewImgId);
+      const placeholderEl = document.getElementById(placeholderId);
+      const metaEl = document.getElementById(metaId);
+
+      if (!file) return;
+
+      try {
+        if (metaEl) metaEl.textContent = 'Zmenšujem fotografiu...';
+        const res = await resizeImageFile(file, 640, 0.78);
+        if (hiddenEl) hiddenEl.value = res.dataUrl;
+        if (previewEl) {
+          previewEl.src = res.dataUrl;
+          previewEl.classList.remove('hidden');
+        }
+        if (placeholderEl) placeholderEl.classList.add('hidden');
+        if (metaEl) {
+          metaEl.textContent = `Pripravené (${res.width}×${res.height} px, cca ${res.approxKb} kB)`;
+        }
+      } catch (err) {
+        if (hiddenEl) hiddenEl.value = '';
+        if (previewEl) {
+          previewEl.src = '';
+          previewEl.classList.add('hidden');
+        }
+        if (placeholderEl) placeholderEl.classList.remove('hidden');
+        if (metaEl) metaEl.textContent = 'Automatické zmenšenie na max. 640px.';
+        showToast(err?.message || 'Nepodarilo sa spracovať fotografiu.', 'error');
+      }
+    }
+
+    function formatWldScore(winsId, lossesId, drawsId) {
+      const wVal = parseInt(document.getElementById(winsId)?.value, 10);
+      const lVal = parseInt(document.getElementById(lossesId)?.value, 10);
+      const dVal = parseInt(document.getElementById(drawsId)?.value, 10);
+
+      const w = Number.isNaN(wVal) || wVal < 0 ? 0 : wVal;
+      const l = Number.isNaN(lVal) || lVal < 0 ? 0 : lVal;
+      const d = Number.isNaN(dVal) || dVal < 0 ? 0 : dVal;
+
+      return `${w}-${l}-${d}`;
+    }
+
+    async function handleRegisterSubmit(event) {
+      event.preventDefault();
+
+      const name = document.getElementById('regName').value.trim();
+      const height = parseFloat(document.getElementById('regHeight').value);
+      const weight = parseFloat(document.getElementById('regWeight').value);
+      const formattedScore = formatWldScore('regWins', 'regLosses', 'regDraws');
+      const photo = document.getElementById('regPhotoData').value;
+
+      if (!name || Number.isNaN(height) || Number.isNaN(weight) || !photo) {
+        showToast('Vyplň všetky povinné polia vrátane fotografie.', 'error');
+        return;
+      }
+
+      const newFighter = {
+        id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        name,
+        height,
+        weight,
+        score: formattedScore,
+        photo,
+        createdAt: new Date().toISOString()
+      };
+
+      state.fighters.push(newFighter);
+      await pushCloudState();
+      resetRegisterForm();
+
+      const cat = formatCategoryLabel(getWeightCategory(weight));
+      showToast(`Zápasník "${name}" bol zaregistrovaný a zaradený do divízie ${cat}.`, 'success');
+      switchView('zapasy');
+    }
+
+    function resetRegisterForm() {
+      document.getElementById('registerForm')?.reset();
+      document.getElementById('regPhotoData').value = '';
+      const img = document.getElementById('regPhotoPreview');
+      const ph = document.getElementById('regPhotoPlaceholder');
+      const meta = document.getElementById('regPhotoMeta');
+      const catPrev = document.getElementById('regCategoryPreview');
+      if (img) {
+        img.src = '';
+        img.classList.add('hidden');
+      }
+      if (ph) ph.classList.remove('hidden');
+      if (meta) meta.textContent = 'Fotka sa automaticky zmenší (max. 640px) a komprimuje pred uložením.';
+      if (catPrev) catPrev.textContent = 'Zadaj váhu';
+    }
+
+    function handlePinUnlock(event) {
+      event.preventDefault();
+      const pinInput = document.getElementById('adminPinInput');
+      const entered = (pinInput?.value || '').trim();
+      if (entered === ADMIN_PIN) {
+        state.isAdmin = true;
+        pinInput.value = '';
+        saveLocalState();
+        showToast('Správa odomknutá.', 'success');
+        renderAll();
+      } else {
+        showToast('Nesprávny PIN kód.', 'error');
+      }
+    }
+
+    function lockOrganizerMode() {
+      state.isAdmin = false;
+      saveLocalState();
+      showToast('Režim organizátora bol zamknutý.', 'success');
+      renderAll();
+    }
+
+    function handleAdminAddFighter(event) {
+      event.preventDefault();
+      if (!state.isAdmin) return;
+
+      const name = document.getElementById('admName').value.trim();
+      const contact = document.getElementById('admContact').value.trim();
+      const height = parseFloat(document.getElementById('admHeight').value);
+      const weight = parseFloat(document.getElementById('admWeight').value);
+      const score = formatWldScore('admWins', 'admLosses', 'admDraws');
+      const photo = document.getElementById('admPhotoData').value;
+
+      if (!name || Number.isNaN(height) || Number.isNaN(weight) || !photo) {
+        showToast('Vyplň všetky povinné polia vrátane fotky.', 'error');
+        return;
+      }
+
+      state.fighters.push({
+        id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        name,
+        contact,
+        height,
+        weight,
+        score,
+        photo,
+        createdAt: new Date().toISOString()
+      });
+
+      saveState();
+      document.getElementById('adminAddFighterForm').reset();
+      document.getElementById('admPhotoData').value = '';
+      document.getElementById('admPhotoPreview').classList.add('hidden');
+      document.getElementById('admPhotoPlaceholder').classList.remove('hidden');
+      document.getElementById('admPhotoMeta').textContent = 'Automatické zmenšenie na max. 640px.';
+
+      showToast(`Zápasník "${name}" bol pridaný do databázy.`, 'success');
+      renderAll();
+    }
+
+    function handleCreateMatch(event) {
+      event.preventDefault();
+      if (!state.isAdmin) return;
+
+      const fighterAId = document.getElementById('fighterASelect').value;
+      const fighterBId = document.getElementById('fighterBSelect').value;
+      const dateText = document.getElementById('matchDate').value.trim();
+      const venueText = document.getElementById('matchVenue').value.trim();
+
+      if (!fighterAId || !fighterBId) {
+        showToast('Vyber oboch zápasníkov.', 'error');
+        return;
+      }
+
+      if (fighterAId === fighterBId) {
+        showToast('Zápasník nemôže nastúpiť sám proti sebe.', 'error');
+        return;
+      }
+
+      state.matches.push({
+        id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        fighterAId,
+        fighterBId,
+        date: dateText,
+        venue: venueText,
+        resultType: '',
+        resultNote: '',
+        createdAt: new Date().toISOString()
+      });
+
+      saveState();
+      document.getElementById('matchDate').value = '';
+      document.getElementById('matchVenue').value = '';
+      showToast('Nový zápas bol pridaný na kartu.', 'success');
+      renderAll();
+    }
+
+    function setMatchResult(matchId) {
+      if (!state.isAdmin) return;
+      const match = state.matches.find((m) => m.id === matchId);
+      if (!match) return;
+
+      const typeSelect = document.getElementById(`resultType_${matchId}`);
+      const noteInput = document.getElementById(`resultNote_${matchId}`);
+      if (!typeSelect) return;
+
+      match.resultType = typeSelect.value || '';
+      match.resultNote = (noteInput?.value || '').trim();
+
+      saveState();
+      showToast('Výsledok zápasu bol uložený.', 'success');
+      renderAll();
+    }
+
+    function formatMatchResultBadge(match, fA, fB) {
+      const nameA = escapeHtml(fA?.name || 'Roh A');
+      const nameB = escapeHtml(fB?.name || 'Roh B');
+      const note = match.resultNote ? ` • <span class="text-zinc-300 font-normal">${escapeHtml(match.resultNote)}</span>` : '';
+
+      if (match.resultType === 'A') {
+        return `<span class="inline-flex flex-wrap items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">🏆 Výhra: ${nameA}${note}</span>`;
+      }
+      if (match.resultType === 'B') {
+        return `<span class="inline-flex flex-wrap items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">🏆 Výhra: ${nameB}${note}</span>`;
+      }
+      if (match.resultType === 'DRAW') {
+        return `<span class="inline-flex flex-wrap items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30">🤝 Remíza${note}</span>`;
+      }
+      return '';
+    }
+
+    function deleteMatch(matchId) {
+      if (!state.isAdmin) return;
+      const match = state.matches.find((m) => m.id === matchId);
+      if (!match) return;
+
+      const fA = state.fighters.find((f) => f.id === match.fighterAId);
+      const fB = state.fighters.find((f) => f.id === match.fighterBId);
+      const label = `${fA?.name || 'Zápasník 1'} vs ${fB?.name || 'Zápasník 2'}`;
+
+      openConfirmModal(
+        'Odstrániť zápas',
+        `Naozaj chceš odstrániť zápas "${label}"?`,
+        () => {
+          state.matches = state.matches.filter((m) => m.id !== matchId);
+          saveState();
+          showToast(`Zápas "${label}" bol odstránený.`, 'success');
+          renderAll();
+        }
+      );
+    }
+
+    function deleteFighter(fighterId) {
+      if (!state.isAdmin) return;
+      const fighter = state.fighters.find((f) => f.id === fighterId);
+      if (!fighter) return;
+
+      openConfirmModal(
+        'Odstrániť zápasníka',
+        `Naozaj chceš odstrániť zápasníka "${fighter.name}"? Zmažú sa aj prípadné zápasy, v ktorých je zaradený.`,
+        () => {
+          state.fighters = state.fighters.filter((f) => f.id !== fighterId);
+          state.matches = state.matches.filter(
+            (m) => m.fighterAId !== fighterId && m.fighterBId !== fighterId
+          );
+          saveState();
+          showToast(`Zápasník "${fighter.name}" bol odstránený.`, 'success');
+          renderAll();
+        }
+      );
+    }
+
+    function clearAllDataConfirm() {
+      if (!state.isAdmin) return;
+      openConfirmModal(
+        'Vymazať všetky dáta',
+        'Naozaj chceš vymazať všetkých zaregistrovaných zápasníkov aj všetky zápasy? Túto akciu nemožno vrátiť späť.',
+        () => {
+          state.fighters = [];
+          state.matches = [];
+          saveState();
+          showToast('Všetky zápasy a zápasníci boli vymazaní.', 'success');
+          renderAll();
+        }
+      );
+    }
+
+    function renderMatchFighterCard(fighter, sideLabel) {
+      if (!fighter) {
+        return `
+          <div class="rounded-xl bg-black/50 border border-white/10 p-4 flex items-center justify-center text-zinc-500 text-sm">
+            Zápasník bol odstránený
+          </div>
+        `;
+      }
+
+      const cat = getWeightCategory(fighter.weight).label;
+
+      return `
+        <div class="flex flex-col sm:flex-row items-center gap-4 bg-black/55 border border-white/10 rounded-xl p-4 flex-1">
+          <img
+            src="${fighter.photo}"
+            alt="${escapeHtml(fighter.name)}"
+            class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover border border-amber-400/30 shrink-0 bg-zinc-900"
+          />
+          <div class="text-center sm:text-left flex-1 min-w-0">
+            <div class="text-[11px] uppercase tracking-widest text-amber-300/80 font-bold">${sideLabel} • ${escapeHtml(cat)}</div>
+            <h3 class="font-display text-2xl sm:text-3xl text-white truncate mt-0.5">${escapeHtml(fighter.name)}</h3>
+
+            <div class="grid grid-cols-3 gap-2 mt-2.5 text-left">
+              <div class="bg-white/5 rounded-lg px-2.5 py-1.5 border border-white/5">
+                <div class="text-[10px] uppercase text-zinc-400 font-semibold">Výška</div>
+                <div class="text-xs sm:text-sm font-bold text-white">${escapeHtml(fighter.height)} cm</div>
+              </div>
+              <div class="bg-white/5 rounded-lg px-2.5 py-1.5 border border-white/5">
+                <div class="text-[10px] uppercase text-zinc-400 font-semibold">Váha</div>
+                <div class="text-xs sm:text-sm font-bold text-white">${escapeHtml(fighter.weight)} kg</div>
+              </div>
+              <div class="bg-white/5 rounded-lg px-2.5 py-1.5 border border-white/5">
+                <div class="text-[10px] uppercase text-zinc-400 font-semibold">Skóre</div>
+                <div class="text-xs sm:text-sm font-bold text-amber-300">${escapeHtml(fighter.score)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMatches() {
+      const container = document.getElementById('matchesList');
+      if (!container) return;
+
+      if (state.matches.length === 0) {
+        container.innerHTML = `
+          <div class="rcf-panel p-8 sm:p-10 text-center border border-dashed border-white/15">
+            <div class="font-display text-3xl sm:text-4xl text-zinc-300">Zatiaľ nie sú vypísané žiadne zápasy</div>
+            <p class="text-sm text-zinc-400 mt-2 max-w-lg mx-auto">
+              Zápasníci sa môžu prihlásiť v sekcii <span class="text-amber-300 font-semibold">Registrácia</span> a organizátor následne vytvorí zápasy v sekcii <span class="text-amber-300 font-semibold">Správa</span>.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.matches
+        .map((match, idx) => {
+          const fA = state.fighters.find((f) => f.id === match.fighterAId);
+          const fB = state.fighters.find((f) => f.id === match.fighterBId);
+
+          const metaParts = [];
+          if (match.date) metaParts.push(`📅 ${escapeHtml(match.date)}`);
+          if (match.venue) metaParts.push(`📍 ${escapeHtml(match.venue)}`);
+          const metaHtml =
+            metaParts.length > 0
+              ? `<div class="flex flex-wrap items-center gap-3 text-xs text-zinc-300">${metaParts.map((p) => `<span class="bg-white/5 px-2.5 py-1 rounded-lg border border-white/10">${p}</span>`).join('')}</div>`
+              : '';
+
+          return `
+            <article class="rcf-panel p-4 sm:p-6 border border-white/10">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-white/10">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="font-display text-2xl text-amber-300 tracking-wide">Zápas #${idx + 1}</span>
+                  ${formatMatchResultBadge(match, fA, fB)}
+                </div>
+                ${metaHtml}
+              </div>
+
+              <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-4">
+                ${renderMatchFighterCard(fA, 'Roh A')}
+
+                <div class="flex items-center justify-center shrink-0">
+                  <div class="vs-badge font-display text-3xl sm:text-4xl w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center rotate-[-4deg]">
+                    VS
+                  </div>
+                </div>
+
+                ${renderMatchFighterCard(fB, 'Roh B')}
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function renderResults() {
+      const listEl = document.getElementById('resultsList');
+      const labelEl = document.getElementById('resultsCountLabel');
+      if (!listEl || !labelEl) return;
+
+      const finished = state.matches
+        .map((match, idx) => ({ match, matchNumber: idx + 1 }))
+        .filter(({ match }) => Boolean(match.resultType));
+
+      labelEl.textContent = `${finished.length} ${finished.length === 1 ? 'výsledok' : finished.length >= 2 && finished.length <= 4 ? 'výsledky' : 'výsledkov'}`;
+
+      if (finished.length === 0) {
+        listEl.innerHTML = `
+          <div class="rcf-panel p-6 text-center border border-dashed border-white/15">
+            <p class="text-sm text-zinc-400">
+              Zatiaľ nie sú zadané žiadne výsledky zápasov. Organizátor ich vie doplniť v sekcii <span class="text-amber-300 font-semibold">Správa</span>.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = finished
+        .map(({ match, matchNumber }) => {
+          const fA = state.fighters.find((f) => f.id === match.fighterAId);
+          const fB = state.fighters.find((f) => f.id === match.fighterBId);
+
+          return `
+            <div class="rcf-panel p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border border-white/10">
+              <div class="space-y-1">
+                <div class="text-xs uppercase tracking-wider font-bold text-zinc-400">
+                  Zápas #${matchNumber}
+                  ${match.date ? ` • ${escapeHtml(match.date)}` : ''}
+                  ${match.venue ? ` • ${escapeHtml(match.venue)}` : ''}
+                </div>
+                <div class="font-display text-2xl sm:text-3xl text-white">
+                  ${escapeHtml(fA?.name || 'Zápasník 1')}
+                  <span class="text-amber-300 mx-2">VS</span>
+                  ${escapeHtml(fB?.name || 'Zápasník 2')}
+                </div>
+              </div>
+              <div>
+                ${formatMatchResultBadge(match, fA, fB)}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderWeightCategories() {
+      const grid = document.getElementById('weightCategoriesGrid');
+      if (!grid) return;
+
+      grid.innerHTML = WEIGHT_CATEGORIES.map((cat) => {
+        const members = state.fighters
+          .filter((f) => getWeightCategory(f.weight).id === cat.id)
+          .sort((a, b) => Number(a.weight) - Number(b.weight));
+
+        const bodyHtml =
+          members.length === 0
+            ? `
+              <div class="py-6 text-center text-sm text-zinc-500 italic">
+                Zatiaľ nikto
+              </div>
+            `
+            : `
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="border-b border-white/10 text-[11px] uppercase tracking-wider text-zinc-400">
+                      <th class="py-2.5 pr-3">Meno</th>
+                      <th class="py-2.5 px-2">Výška</th>
+                      <th class="py-2.5 px-2">Váha</th>
+                      <th class="py-2.5 pl-2 text-right">Skóre</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-white/5">
+                    ${members
+                      .map(
+                        (f) => `
+                          <tr class="hover:bg-white/[0.03] transition">
+                            <td class="py-2.5 pr-3 font-semibold text-white whitespace-nowrap">${escapeHtml(f.name)}</td>
+                            <td class="py-2.5 px-2 text-zinc-300 whitespace-nowrap">${escapeHtml(f.height)} cm</td>
+                            <td class="py-2.5 px-2 font-bold text-amber-300 whitespace-nowrap">${escapeHtml(f.weight)} kg</td>
+                            <td class="py-2.5 pl-2 text-right font-mono font-bold text-zinc-200 whitespace-nowrap">${escapeHtml(f.score)}</td>
+                          </tr>
+                        `
+                      )
+                      .join('')}
+                  </tbody>
+                </table>
+              </div>
+            `;
+
+        return `
+          <div class="rcf-panel p-5 flex flex-col">
+            <div class="flex items-center justify-between gap-2 pb-3 mb-2 border-b border-white/10">
+              <div>
+                <h3 class="font-display text-2xl sm:text-3xl text-amber-300 leading-none">${escapeHtml(cat.label)}</h3>
+                <span class="text-[11px] font-semibold text-zinc-400">${escapeHtml(cat.rangeText)}</span>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-zinc-300">
+                ${members.length}
+              </span>
+            </div>
+            ${bodyHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPublicFighters() {
+      const grid = document.getElementById('publicFightersGrid');
+      const label = document.getElementById('publicFightersCountLabel');
+      if (!grid || !label) return;
+
+      label.textContent = `${state.fighters.length} ${state.fighters.length === 1 ? 'zápasník' : state.fighters.length >= 2 && state.fighters.length <= 4 ? 'zápasníci' : 'zápasníkov'}`;
+
+      if (state.fighters.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full rcf-panel p-8 text-center border border-dashed border-white/15">
+            <p class="text-sm text-zinc-400">
+              Zatiaľ nie je zaregistrovaný žiadny zápasník. Prvého môžeš pridať v záložke <span class="text-amber-300 font-semibold">Registrácia</span>.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = state.fighters
+        .map((f) => {
+          const cat = getWeightCategory(f.weight).label;
+          return `
+            <div class="rcf-panel p-4 flex items-center gap-3.5 hover:border-amber-400/30 transition">
+              <img
+                src="${f.photo}"
+                alt="${escapeHtml(f.name)}"
+                class="w-16 h-16 rounded-xl object-cover border border-white/15 shrink-0 bg-zinc-900"
+              />
+              <div class="min-w-0 flex-1">
+                <div class="text-[11px] uppercase tracking-wider font-bold text-amber-300 truncate">${escapeHtml(cat)}</div>
+                <div class="font-bold text-white text-base truncate">${escapeHtml(f.name)}</div>
+                <div class="text-xs text-zinc-300 mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5">
+                  <span>${escapeHtml(f.height)} cm</span>
+                  <span>•</span>
+                  <span class="font-semibold text-white">${escapeHtml(f.weight)} kg</span>
+                  <span>•</span>
+                  <span class="font-mono text-amber-200">${escapeHtml(f.score)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderAdminSection() {
+      const lockedEl = document.getElementById('adminLockedView');
+      const unlockedEl = document.getElementById('adminUnlockedView');
+      const statusBadge = document.getElementById('adminStatusBadge');
+      const authControls = document.getElementById('adminAuthControls');
+      const lockIcon = document.getElementById('navLockIcon');
+      const mobilePill = document.getElementById('mobileAdminPill');
+
+      if (state.isAdmin) {
+        lockedEl?.classList.add('hidden');
+        unlockedEl?.classList.remove('hidden');
+        if (lockIcon) lockIcon.textContent = '🔓';
+        if (statusBadge) {
+          statusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30';
+          statusBadge.textContent = 'Aktívny režim organizátora';
+        }
+        if (authControls) {
+          authControls.innerHTML = `
+            <button
+              type="button"
+              onclick="lockOrganizerMode()"
+              class="px-4 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-zinc-200 border border-white/10 transition"
+            >
+              Zamknúť správu
+            </button>
+          `;
+        }
+        if (mobilePill) {
+          mobilePill.innerHTML = `<span class="text-[10px] font-bold px-2 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">SPRÁVA ON</span>`;
+        }
+      } else {
+        lockedEl?.classList.remove('hidden');
+        unlockedEl?.classList.add('hidden');
+        if (lockIcon) lockIcon.textContent = '🔒';
+        if (statusBadge) {
+          statusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-white/10';
+          statusBadge.textContent = 'Zamknuté';
+        }
+        if (authControls) {
+          authControls.innerHTML = '';
+        }
+        if (mobilePill) {
+          mobilePill.innerHTML = '';
+        }
+        return;
+      }
+
+      const selA = document.getElementById('fighterASelect');
+      const selB = document.getElementById('fighterBSelect');
+      if (selA && selB) {
+        if (state.fighters.length < 2) {
+          const emptyOpt = '<option value="">Potrebuješ aspoň 2 zápasníkov</option>';
+          selA.innerHTML = emptyOpt;
+          selB.innerHTML = emptyOpt;
+        } else {
+          const prevA = selA.value;
+          const prevB = selB.value;
+          const optionsHtml = state.fighters
+            .map(
+              (f) =>
+                `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)} (${escapeHtml(f.weight)} kg, ${escapeHtml(getWeightCategory(f.weight).label)})</option>`
+            )
+            .join('');
+          selA.innerHTML = optionsHtml;
+          selB.innerHTML = optionsHtml;
+
+          if (prevA && state.fighters.some((f) => f.id === prevA)) selA.value = prevA;
+          if (prevB && state.fighters.some((f) => f.id === prevB)) {
+            selB.value = prevB;
+          } else if (state.fighters.length > 1) {
+            selB.selectedIndex = 1;
+          }
+        }
+      }
+
+      const adminMatchesEl = document.getElementById('adminMatchesList');
+      if (adminMatchesEl) {
+        if (state.matches.length === 0) {
+          adminMatchesEl.innerHTML = `<p class="text-sm text-zinc-500 italic">Žiadne vytvorené zápasy.</p>`;
+        } else {
+          adminMatchesEl.innerHTML = state.matches
+            .map((m, i) => {
+              const fA = state.fighters.find((f) => f.id === m.fighterAId);
+              const fB = state.fighters.find((f) => f.id === m.fighterBId);
+              const nameA = escapeHtml(fA?.name || 'Roh A');
+              const nameB = escapeHtml(fB?.name || 'Roh B');
+              return `
+                <div class="flex flex-col gap-3 bg-black/55 border border-white/10 rounded-xl p-3.5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div class="font-bold text-white text-sm sm:text-base">
+                        #${i + 1}: ${nameA} <span class="text-amber-300 font-display text-lg mx-1">VS</span> ${nameB}
+                      </div>
+                      <div class="text-xs text-zinc-400 mt-0.5">
+                        ${m.date ? `Dátum: ${escapeHtml(m.date)}` : 'Dátum neuvedený'}
+                        ${m.venue ? ` • Miesto: ${escapeHtml(m.venue)}` : ''}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onclick="deleteMatch('${m.id}')"
+                      class="px-3.5 py-2 rounded-lg text-xs font-bold bg-red-950/70 hover:bg-red-800/80 text-red-200 border border-red-500/30 transition shrink-0"
+                    >
+                      Odstrániť zápas
+                    </button>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 pt-2 border-t border-white/10">
+                    <select
+                      id="resultType_${m.id}"
+                      class="rounded-lg bg-zinc-900 border border-white/15 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400"
+                    >
+                      <option value="" ${!m.resultType ? 'selected' : ''}>Bez výsledku (neodohrané)</option>
+                      <option value="A" ${m.resultType === 'A' ? 'selected' : ''}>Výhra: ${nameA}</option>
+                      <option value="B" ${m.resultType === 'B' ? 'selected' : ''}>Výhra: ${nameB}</option>
+                      <option value="DRAW" ${m.resultType === 'DRAW' ? 'selected' : ''}>Remíza</option>
+                    </select>
+                    <input
+                      id="resultNote_${m.id}"
+                      type="text"
+                      value="${escapeHtml(m.resultNote || '')}"
+                      placeholder="Poznámka (napr. KO v 2. kole, body)"
+                      class="rounded-lg bg-zinc-900 border border-white/15 px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+                    />
+                    <button
+                      type="button"
+                      onclick="setMatchResult('${m.id}')"
+                      class="btn-gold px-4 py-2 rounded-lg text-xs uppercase tracking-wider shrink-0"
+                    >
+                      Uložiť výsledok
+                    </button>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+        }
+      }
+
+      const adminFightersEl = document.getElementById('adminFightersList');
+      if (adminFightersEl) {
+        if (state.fighters.length === 0) {
+          adminFightersEl.innerHTML = `<p class="text-sm text-zinc-500 italic">Zatiaľ nie sú zaregistrovaní žiadni zápasníci.</p>`;
+        } else {
+          adminFightersEl.innerHTML = `
+            <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[620px]">
+              <thead>
+                <tr class="border-b border-white/15 text-[11px] uppercase tracking-wider text-zinc-400">
+                  <th class="py-2.5 pr-3">Zápasník</th>
+                  <th class="py-2.5 px-3">Poznámka</th>
+                  <th class="py-2.5 px-2">Kategória</th>
+                  <th class="py-2.5 px-2">Výška / Váha</th>
+                  <th class="py-2.5 px-2">Skóre</th>
+                  <th class="py-2.5 pl-2 text-right">Akcia</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/10">
+                ${state.fighters
+                  .map(
+                    (f) => `
+                      <tr class="hover:bg-white/[0.03]">
+                        <td class="py-2.5 pr-3">
+                          <div class="flex items-center gap-2.5">
+                            <img src="${f.photo}" alt="${escapeHtml(f.name)}" class="w-10 h-10 rounded-lg object-cover border border-white/15 shrink-0" />
+                            <span class="font-bold text-white">${escapeHtml(f.name)}</span>
+                          </div>
+                        </td>
+                        <td class="py-2.5 px-3 text-zinc-400">${escapeHtml(f.contact || '—')}</td>
+                        <td class="py-2.5 px-2 text-zinc-300">${escapeHtml(getWeightCategory(f.weight).label)}</td>
+                        <td class="py-2.5 px-2 text-zinc-300">${escapeHtml(f.height)} cm / ${escapeHtml(f.weight)} kg</td>
+                        <td class="py-2.5 px-2 font-mono text-zinc-200">${escapeHtml(f.score)}</td>
+                        <td class="py-2.5 pl-2 text-right">
+                          <button
+                            type="button"
+                            onclick="deleteFighter('${f.id}')"
+                            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-950/70 hover:bg-red-800/80 text-red-200 border border-red-500/30 transition"
+                          >
+                            Odstrániť
+                          </button>
+                        </td>
+                      </tr>
+                    `
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          `;
+        }
+      }
+    }
+
+    function renderAll() {
+      document.getElementById('statActiveMatches').textContent = String(state.matches.length);
+      document.getElementById('badgeMatchesCount').textContent = String(state.matches.length);
+      document.getElementById('statRegisteredFighters').textContent = String(state.fighters.length);
+
+      renderMatches();
+      renderResults();
+      renderWeightCategories();
+      renderPublicFighters();
+      renderAdminSection();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      switchView('zapasy');
+      refreshCloudState(false);
+      setInterval(() => {
+        refreshCloudState(false);
+      }, 20000);
+
+      document.addEventListener('keydown', (e) => {
+        const key = e.key.toLowerCase();
+        if (
+          e.key === 'F12' ||
+          (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(key)) ||
+          (e.metaKey && e.altKey && ['i', 'j', 'c'].includes(key)) ||
+          ((e.ctrlKey || e.metaKey) && key === 'u')
+        ) {
+          e.preventDefault();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
