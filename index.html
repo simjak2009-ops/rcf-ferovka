@@ -491,7 +491,7 @@
                     class="block w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-black hover:file:bg-amber-300 cursor-pointer"
                   />
                   <p id="regPhotoMeta" class="text-xs text-zinc-400">
-                    Fotka sa automaticky zmenší (max. 640px) a komprimuje pred uložením.
+                    Fotka sa automaticky zmenší (max. 240px) a komprimuje pred online uložením.
                   </p>
                   <input id="regPhotoData" type="hidden" />
                 </div>
@@ -730,7 +730,7 @@
                       onchange="handlePhotoInputChange(event, 'admPhotoData', 'admPhotoPreview', 'admPhotoPlaceholder', 'admPhotoMeta')"
                       class="block w-full text-xs text-zinc-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-white/15 file:text-white hover:file:bg-white/25 cursor-pointer"
                     />
-                    <p id="admPhotoMeta" class="text-[11px] text-zinc-400 mt-1 truncate">Automatické zmenšenie na max. 640px.</p>
+                    <p id="admPhotoMeta" class="text-[11px] text-zinc-400 mt-1 truncate">Automatické zmenšenie na max. 240px.</p>
                     <input id="admPhotoData" type="hidden" />
                   </div>
                 </div>
@@ -813,8 +813,9 @@
     };
 
     const ADMIN_PIN = '2026';
-    const DEFAULT_SHARED_ROOM = 'rcf-regionalna-ferovka-2026';
-    const JSONBLOB_API = 'https://jsonblob.com/api/jsonBlob';
+    const DEFAULT_SHARED_ROOM = 'rcf-regionalna-ferovka-2026-v2';
+    const KVDB_BUCKET = '9sX3kLpQ8vR2mN7wT4yB1z';
+    const CLOUD_ENDPOINT = `https://kvdb.io/${KVDB_BUCKET}/${encodeURIComponent(DEFAULT_SHARED_ROOM)}`;
 
     const WEIGHT_CATEGORIES = [
       { id: 'strawweight', label: 'Strawweight', rangeText: 'Do 52,2 kg', min: -Infinity, max: 52.2 },
@@ -862,75 +863,15 @@
       el.textContent = text;
     }
 
-    function getBlobIdFromUrlOrStorage() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const fromUrl = (params.get('room') || '').trim();
-        if (fromUrl) {
-          localStorage.setItem(STORAGE_KEYS.BLOB_ID, fromUrl);
-          return fromUrl;
-        }
-        const saved = (localStorage.getItem(STORAGE_KEYS.BLOB_ID) || '').trim();
-        return saved || DEFAULT_SHARED_ROOM;
-      } catch (e) {
-        return DEFAULT_SHARED_ROOM;
-      }
-    }
-
     function saveLocalState() {
       try {
         localStorage.setItem(STORAGE_KEYS.FIGHTERS, JSON.stringify(state.fighters));
         localStorage.setItem(STORAGE_KEYS.MATCHES, JSON.stringify(state.matches));
         localStorage.setItem(STORAGE_KEYS.ADMIN_UNLOCKED, JSON.stringify(Boolean(state.isAdmin)));
         localStorage.setItem(STORAGE_KEYS.UPDATED_AT, String(state.updatedAt || Date.now()));
-        if (state.blobId) {
-          localStorage.setItem(STORAGE_KEYS.BLOB_ID, String(state.blobId));
-        }
       } catch (err) {
         showToast('Nepodarilo sa uložiť dáta do prehliadača (možný nedostatok miesta).', 'error');
       }
-    }
-
-    async function ensureCloudBlobId(payload) {
-      const currentId = (state.blobId || '').trim();
-      const isHexBlobId = /^[a-f0-9-]{20,}$/i.test(currentId);
-
-      if (isHexBlobId) {
-        return currentId;
-      }
-
-      const createRes = await fetch(JSONBLOB_API, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify(payload)
-      });
-
-      if (!createRes.ok) {
-        throw new Error('Nepodarilo sa vytvoriť spoločné online úložisko.');
-      }
-
-      const locationHeader = createRes.headers.get('Location') || createRes.headers.get('X-JsonBlob') || '';
-      const matchedId = locationHeader.match(/([a-f0-9-]{20,})$/i)?.[1];
-      let createdId = matchedId || '';
-
-      if (!createdId) {
-        try {
-          const createdJson = await createRes.json();
-          createdId = String(createdJson?.id || '');
-        } catch (e) {
-          createdId = '';
-        }
-      }
-
-      if (createdId) {
-        state.blobId = createdId;
-        saveLocalState();
-      }
-
-      return createdId;
     }
 
     async function pushCloudState() {
@@ -946,55 +887,50 @@
 
       try {
         setSyncPill('Ukladám online...', 'warn');
-        const blobId = await ensureCloudBlobId(payload);
+        const putRes = await fetch(CLOUD_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
 
-        if (blobId) {
-          const putRes = await fetch(`${JSONBLOB_API}/${encodeURIComponent(blobId)}`, {
-            method: 'PUT',
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json'
-            },
-            body: JSON.stringify(payload)
-          });
-
-          if (!putRes.ok) {
-            throw new Error('Chyba pri zápise do online úložiska.');
-          }
+        if (!putRes.ok) {
+          throw new Error('Chyba pri zápise do online úložiska.');
         }
 
         setSyncPill('Online synchronizácia aktívna', 'ok');
       } catch (err) {
-        setSyncPill('Iba lokálne (offline záložný režim)', 'warn');
+        setSyncPill('Chyba online zápisu (uložené lokálne)', 'warn');
       }
     }
 
     async function refreshCloudState(notifyUser = false) {
-      const currentId = (state.blobId || '').trim();
-      const isHexBlobId = /^[a-f0-9-]{20,}$/i.test(currentId);
-
       try {
         setSyncPill('Načítavam online dáta...', 'warn');
 
-        if (!isHexBlobId) {
-          setSyncPill('Online pripravené (uloží sa pri prvej zmene)', 'neutral');
-          if (notifyUser) showToast('Zatiaľ neboli uložené žiadne online dáta.', 'success');
-          return;
-        }
-
-        const res = await fetch(`${JSONBLOB_API}/${encodeURIComponent(currentId)}`, {
+        const res = await fetch(`${CLOUD_ENDPOINT}?t=${Date.now()}`, {
           method: 'GET',
-          headers: { 'Accept': 'application/json' },
           cache: 'no-store'
         });
 
-        if (!res.ok) {
-          setSyncPill('Online pripravené', 'neutral');
+        if (res.status === 404) {
+          setSyncPill('Online pripravené', 'ok');
           if (notifyUser) showToast('Zatiaľ nie sú na serveri žiadne vzdialené dáta.', 'success');
           return;
         }
 
-        const data = await res.json();
+        if (!res.ok) {
+          throw new Error('Server neodpovedal.');
+        }
+
+        const rawText = await res.text();
+        if (!rawText) {
+          setSyncPill('Online pripravené', 'ok');
+          return;
+        }
+
+        const data = JSON.parse(rawText);
         const remoteUpdatedAt = Number(data?.updatedAt || 0);
 
         if (Array.isArray(data?.fighters) && Array.isArray(data?.matches)) {
@@ -1008,7 +944,7 @@
         }
 
         setSyncPill('Online synchronizácia aktívna', 'ok');
-        if (notifyUser) showToast('Dáta boli obnovené.', 'success');
+        if (notifyUser) showToast('Dáta boli obnovené zo servera.', 'success');
       } catch (err) {
         setSyncPill('Iba lokálne (offline záložný režim)', 'warn');
         if (notifyUser) showToast('Online obnovenie zlyhalo, zobrazujú sa lokálne dáta.', 'error');
@@ -1021,7 +957,6 @@
     }
 
     function loadState() {
-      state.blobId = getBlobIdFromUrlOrStorage();
       try {
         const rawFighters = localStorage.getItem(STORAGE_KEYS.FIGHTERS);
         const rawMatches = localStorage.getItem(STORAGE_KEYS.MATCHES);
@@ -1210,7 +1145,7 @@
 
       try {
         if (metaEl) metaEl.textContent = 'Zmenšujem fotografiu...';
-        const res = await resizeImageFile(file, 640, 0.78);
+        const res = await resizeImageFile(file, 240, 0.62);
         if (hiddenEl) hiddenEl.value = res.dataUrl;
         if (previewEl) {
           previewEl.src = res.dataUrl;
@@ -1227,7 +1162,7 @@
           previewEl.classList.add('hidden');
         }
         if (placeholderEl) placeholderEl.classList.remove('hidden');
-        if (metaEl) metaEl.textContent = 'Automatické zmenšenie na max. 640px.';
+        if (metaEl) metaEl.textContent = 'Automatické zmenšenie na max. 240px.';
         showToast(err?.message || 'Nepodarilo sa spracovať fotografiu.', 'error');
       }
     }
@@ -1257,6 +1192,8 @@
         showToast('Vyplň všetky povinné polia vrátane fotografie.', 'error');
         return;
       }
+
+      await refreshCloudState(false);
 
       const newFighter = {
         id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
@@ -1289,7 +1226,7 @@
         img.classList.add('hidden');
       }
       if (ph) ph.classList.remove('hidden');
-      if (meta) meta.textContent = 'Fotka sa automaticky zmenší (max. 640px) a komprimuje pred uložením.';
+      if (meta) meta.textContent = 'Fotka sa automaticky zmenší (max. 240px) a komprimuje pred online uložením.';
       if (catPrev) catPrev.textContent = 'Zadaj váhu';
     }
 
