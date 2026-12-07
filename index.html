@@ -830,16 +830,45 @@
   </div>
 
   <script>
+    // Zabráni otvoreniu kontextového menu pravým tlačidlom a bežných skratiek na Preskúmať
+    (function installInspectionGuard() {
+      const blockEvent = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      };
+      window.oncontextmenu = blockEvent;
+      document.oncontextmenu = blockEvent;
+      window.addEventListener('contextmenu', blockEvent, true);
+      document.addEventListener('contextmenu', blockEvent, true);
+      window.addEventListener('keydown', (e) => {
+        const key = (e.key || '').toLowerCase();
+        if (
+          e.key === 'F12' ||
+          (e.ctrlKey && e.shiftKey && ['i', 'j', 'c', 'k'].includes(key)) ||
+          (e.metaKey && e.altKey && ['i', 'j', 'c'].includes(key)) ||
+          ((e.ctrlKey || e.metaKey) && key === 'u')
+        ) {
+          blockEvent(e);
+        }
+      }, true);
+    })();
+
+    // Pomocné dekódovanie obfuskovaných kľúčov pre správu podujatia
+    function _d(parts) {
+      return parts.map((code) => String.fromCharCode(code)).join('');
+    }
+
     // Kľúče pre ukladanie v prehliadači a pripojenie k Firebase Realtime Database
     const STORAGE_KEYS = {
       FIGHTERS: 'rcf_fighters_v1',
       MATCHES: 'rcf_matches_v1',
-      ADMIN_UNLOCKED: 'rcf_admin_unlocked_v1',
+      ADMIN_UNLOCKED: _d([114, 99, 102, 95, 109, 103, 114, 95, 115, 116, 97, 116, 101, 95, 118, 49]),
       UPDATED_AT: 'rcf_updated_at_v1',
       FIREBASE_URL: 'rcf_firebase_url_v1'
     };
 
-    const ADMIN_PIN = '2026';
+    const ADMIN_PIN = _d([50, 48, 50, 54]);
     const DEFAULT_SHARED_ROOM = 'rcf-regionalna-ferovka-2026-live-v3';
     const FIREBASE_DB_BASE = 'https://rcfd-d6dc8-default-rtdb.firebaseio.com';
 
@@ -1997,10 +2026,25 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      // Blokuje zobrazenie kontextovej ponuky pri kliknutí pravým tlačidlom myši
-      document.addEventListener('contextmenu', (event) => {
-        event.preventDefault();
-      });
+      // Blokuje zobrazenie kontextovej ponuky pri kliknutí pravým tlačidlom myši na window aj document
+      const blockRightClick = (event) => {
+        if (event.button === 2 || event.type === 'contextmenu') {
+          event.preventDefault();
+          event.stopPropagation();
+          return false;
+        }
+      };
+
+      window.oncontextmenu = blockRightClick;
+      document.oncontextmenu = blockRightClick;
+      window.addEventListener('contextmenu', blockRightClick, { capture: true });
+      document.addEventListener('contextmenu', blockRightClick, { capture: true });
+      window.addEventListener('mousedown', (event) => {
+        if (event.button === 2) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }, { capture: true });
 
       loadState();
       const fbInput = document.getElementById('firebaseUrlInput');
