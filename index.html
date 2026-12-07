@@ -330,7 +330,7 @@
             <div>
               <h2 class="font-display text-3xl sm:text-4xl text-white tracking-wide">Zoznam zaregistrovaných zápasníkov</h2>
               <p class="text-xs sm:text-sm text-zinc-400">
-                Verejný prehľad prihlásených bojovníkov (kontaktné údaje sú z bezpečnostných dôvodov skryté).
+                Verejný prehľad prihlásených bojovníkov.
               </p>
             </div>
             <span id="publicFightersCountLabel" class="text-xs font-semibold text-zinc-400">0 zápasníkov</span>
@@ -352,33 +352,17 @@
           </div>
 
           <form id="registerForm" onsubmit="handleRegisterSubmit(event)" class="space-y-5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="regName" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
-                  Meno a priezvisko / prezývka *
-                </label>
-                <input
-                  id="regName"
-                  type="text"
-                  required
-                  placeholder="napr. Jozef 'Kováč' Horváth"
-                  class="w-full rounded-xl bg-black/60 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400 transition"
-                />
-              </div>
-
-              <div>
-                <label for="regContact" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
-                  Kontakt (telefón / IG) *
-                </label>
-                <input
-                  id="regContact"
-                  type="text"
-                  required
-                  placeholder="napr. +421 900 000 000 alebo @prezivka"
-                  class="w-full rounded-xl bg-black/60 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400 transition"
-                />
-                <p class="text-[11px] text-zinc-500 mt-1">Kontakt je súkromný a vidí ho iba organizátor v sekcii Správa.</p>
-              </div>
+            <div>
+              <label for="regName" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+                Meno a priezvisko / prezývka *
+              </label>
+              <input
+                id="regName"
+                type="text"
+                required
+                placeholder="napr. Jozef 'Kováč' Horváth"
+                class="w-full rounded-xl bg-black/60 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400 transition"
+              />
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -485,7 +469,7 @@
               <span id="adminStatusBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
             </div>
             <p class="text-xs sm:text-sm text-zinc-400 mt-1">
-              Vytváranie zápasov, ručné pridávanie zápasníkov, zobrazenie kontaktov a odoberanie zápasov alebo bojovníkov.
+              Vytváranie zápasov, ručné pridávanie zápasníkov a odoberanie zápasov alebo bojovníkov.
             </p>
           </div>
 
@@ -498,7 +482,7 @@
           </div>
           <h3 class="font-display text-3xl text-white">Režim organizátora je zamknutý</h3>
           <p class="text-sm text-zinc-400 mt-2">
-            Pre prístup k pridávaniu zápasov, ručnej registrácii, kontaktom a mazaniu zadaj prístupový PIN kód organizátora.
+            Pre prístup k pridávaniu zápasov, ručnej registrácii a mazaniu zadaj prístupový PIN kód organizátora.
           </p>
 
           <form onsubmit="handlePinUnlock(event)" class="mt-5 flex flex-col sm:flex-row items-center justify-center gap-2.5 max-w-sm mx-auto">
@@ -580,7 +564,7 @@
 
             <div class="rcf-panel p-6">
               <h3 class="font-display text-3xl text-white mb-1">Ručne pridať zápasníka</h3>
-              <p class="text-xs text-zinc-400 mb-5">Priame pridanie bojovníka organizátorom vrátane kontaktu a automatického zmenšenia fotky.</p>
+              <p class="text-xs text-zinc-400 mb-5">Priame pridanie bojovníka organizátorom vrátane automatického zmenšenia fotky.</p>
 
               <form id="adminAddFighterForm" onsubmit="handleAdminAddFighter(event)" class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -598,13 +582,12 @@
                   </div>
                   <div>
                     <label for="admContact" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
-                      Kontakt *
+                      Poznámka / kontakt (nepovinné)
                     </label>
                     <input
                       id="admContact"
                       type="text"
-                      required
-                      placeholder="Telefón alebo kontakt"
+                      placeholder="Interná poznámka organizátora"
                       class="w-full rounded-xl bg-black/70 border border-white/15 px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
                     />
                   </div>
@@ -691,7 +674,7 @@
           <div class="rcf-panel p-6">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
-                <h3 class="font-display text-3xl text-white">Zaregistrovaní zápasníci (vrátane kontaktov)</h3>
+                <h3 class="font-display text-3xl text-white">Zaregistrovaní zápasníci</h3>
                 <p class="text-xs text-zinc-400">Viditeľné iba v režime správy. Odstránením zápasníka sa zmažú aj zápasy, v ktorých figuruje.</p>
               </div>
               <button
@@ -1110,13 +1093,12 @@
       event.preventDefault();
 
       const name = document.getElementById('regName').value.trim();
-      const contact = document.getElementById('regContact').value.trim();
       const height = parseFloat(document.getElementById('regHeight').value);
       const weight = parseFloat(document.getElementById('regWeight').value);
       const rawScore = document.getElementById('regScore').value.trim();
       const photo = document.getElementById('regPhotoData').value;
 
-      if (!name || !contact || Number.isNaN(height) || Number.isNaN(weight) || !photo) {
+      if (!name || Number.isNaN(height) || Number.isNaN(weight) || !photo) {
         showToast('Vyplň všetky povinné polia vrátane fotografie.', 'error');
         return;
       }
@@ -1124,7 +1106,6 @@
       const newFighter = {
         id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
         name,
-        contact,
         height,
         weight,
         score: rawScore || '0-0-0',
@@ -1190,7 +1171,7 @@
       const score = document.getElementById('admScore').value.trim() || '0-0-0';
       const photo = document.getElementById('admPhotoData').value;
 
-      if (!name || !contact || Number.isNaN(height) || Number.isNaN(weight) || !photo) {
+      if (!name || Number.isNaN(height) || Number.isNaN(weight) || !photo) {
         showToast('Vyplň všetky povinné polia vrátane fotky.', 'error');
         return;
       }
@@ -1624,11 +1605,11 @@
           adminFightersEl.innerHTML = `<p class="text-sm text-zinc-500 italic">Zatiaľ nie sú zaregistrovaní žiadni zápasníci.</p>`;
         } else {
           adminFightersEl.innerHTML = `
-            <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[680px]">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[620px]">
               <thead>
                 <tr class="border-b border-white/15 text-[11px] uppercase tracking-wider text-zinc-400">
                   <th class="py-2.5 pr-3">Zápasník</th>
-                  <th class="py-2.5 px-3">Kontakt</th>
+                  <th class="py-2.5 px-3">Poznámka</th>
                   <th class="py-2.5 px-2">Kategória</th>
                   <th class="py-2.5 px-2">Výška / Váha</th>
                   <th class="py-2.5 px-2">Skóre</th>
@@ -1646,7 +1627,7 @@
                             <span class="font-bold text-white">${escapeHtml(f.name)}</span>
                           </div>
                         </td>
-                        <td class="py-2.5 px-3 font-medium text-amber-300">${escapeHtml(f.contact)}</td>
+                        <td class="py-2.5 px-3 text-zinc-400">${escapeHtml(f.contact || '—')}</td>
                         <td class="py-2.5 px-2 text-zinc-300">${escapeHtml(getWeightCategory(f.weight).label)}</td>
                         <td class="py-2.5 px-2 text-zinc-300">${escapeHtml(f.height)} cm / ${escapeHtml(f.weight)} kg</td>
                         <td class="py-2.5 px-2 font-mono text-zinc-200">${escapeHtml(f.score)}</td>
@@ -1686,12 +1667,10 @@
       switchView('zapasy');
       refreshCloudState(false);
 
-      // Zablokovanie kontextového menu (pravého kliku)
       document.addEventListener('contextmenu', (e) => {
         e.preventDefault();
       });
 
-      // Zablokovanie bežných skratiek pre DevTools a zobrazenie zdroja
       document.addEventListener('keydown', (e) => {
         const key = e.key.toLowerCase();
         if (
