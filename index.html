@@ -530,6 +530,32 @@
           <div id="adminAuthControls" class="flex flex-wrap items-center gap-2.5"></div>
         </div>
 
+        <div id="adminDbConfigPanel" class="rcf-panel p-5 border border-amber-400/25">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display text-2xl text-amber-300">Online databáza (Firebase URL)</h3>
+              <p class="text-xs text-zinc-400">
+                Vlož URL svojej Firebase Realtime Database (napr. <span class="font-mono text-zinc-300">https://tvoj-projekt-default-rtdb.europe-west1.firebasedatabase.app</span>), aby sa registrácie synchronizovali medzi všetkými mobilmi.
+              </p>
+            </div>
+          </div>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2">
+            <input
+              id="firebaseUrlInput"
+              type="url"
+              placeholder="https://tvoj-projekt-default-rtdb.europe-west1.firebasedatabase.app"
+              class="flex-1 rounded-xl bg-black/70 border border-white/15 px-3.5 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+            />
+            <button
+              type="button"
+              onclick="saveFirebaseUrl()"
+              class="btn-gold px-4 py-2 rounded-xl text-xs uppercase tracking-wider shrink-0"
+            >
+              Pripojiť databázu
+            </button>
+          </div>
+        </div>
+
         <div id="adminLockedView" class="rcf-panel p-8 text-center max-w-xl mx-auto">
           <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-amber-300 flex items-center justify-center text-2xl mx-auto mb-4">
             🔒
@@ -809,12 +835,13 @@
       MATCHES: 'rcf_matches_v1',
       ADMIN_UNLOCKED: 'rcf_admin_unlocked_v1',
       UPDATED_AT: 'rcf_updated_at_v1',
-      BLOB_ID: 'rcf_shared_blob_id_v1'
+      FIREBASE_URL: 'rcf_firebase_url_v1'
     };
 
     const ADMIN_PIN = '2026';
     const DEFAULT_SHARED_ROOM = 'rcf-regionalna-ferovka-2026-live-v3';
-    const CLOUD_ENDPOINT = `https://textdb.dev/api/data/${encodeURIComponent(DEFAULT_SHARED_ROOM)}`;
+    const FIREBASE_DB_BASE = 'https://rcfd-d6dc8-default-rtdb.firebaseio.com';
+    const CLOUD_ENDPOINT = `${FIREBASE_DB_BASE}/rcf_arena.json`;
 
     const WEIGHT_CATEGORIES = [
       { id: 'strawweight', label: 'Strawweight', rangeText: 'Do 52,2 kg', min: -Infinity, max: 52.2 },
@@ -835,9 +862,33 @@
       fighters: [],
       matches: [],
       updatedAt: 0,
-      blobId: DEFAULT_SHARED_ROOM,
+      firebaseUrl: HARDCODED_FIREBASE_URL,
       pendingConfirmCallback: null
     };
+
+    function getCleanFirebaseUrl() {
+      const raw = (state.firebaseUrl || HARDCODED_FIREBASE_URL || '').trim();
+      return raw.replace(/\/+$/, '');
+    }
+
+    function saveFirebaseUrl() {
+      const input = document.getElementById('firebaseUrlInput');
+      const val = (input?.value || '').trim().replace(/\/+$/, '');
+      if (val && !val.startsWith('https://')) {
+        showToast('URL musí začínať na https://', 'error');
+        return;
+      }
+      state.firebaseUrl = val;
+      try {
+        localStorage.setItem(STORAGE_KEYS.FIREBASE_URL, val);
+      } catch (e) {}
+      if (val) {
+        showToast('Databáza pripojená, synchronizujem...', 'success');
+        refreshCloudState(true).then(() => pushCloudState());
+      } else {
+        setSyncPill('Chýba URL databázy', 'warn');
+      }
+    }
 
     function escapeHtml(value) {
       return String(value ?? '')
@@ -885,17 +936,17 @@
       };
 
       try {
-        setSyncPill('Ukladám online...', 'warn');
+        setSyncPill('Ukladám do Firebase...', 'warn');
         const putRes = await fetch(CLOUD_ENDPOINT, {
-          method: 'POST',
+          method: 'PUT',
           headers: {
-            'Content-Type': 'text/plain;charset=UTF-8'
+            'Content-Type': 'application/json;charset=UTF-8'
           },
           body: JSON.stringify(payload)
         });
 
         if (!putRes.ok) {
-          throw new Error('Chyba pri zápise do online úložiska.');
+          throw new Error('Chyba pri zápise do Firebase Realtime Database.');
         }
 
         setSyncPill('Online synchronizácia aktívna', 'ok');
@@ -906,26 +957,21 @@
 
     async function refreshCloudState(notifyUser = false) {
       try {
-        setSyncPill('Načítavam online dáta...', 'warn');
+        setSyncPill('Načítavam z Firebase...', 'warn');
 
         const res = await fetch(`${CLOUD_ENDPOINT}?t=${Date.now()}`, {
           method: 'GET',
           cache: 'no-store'
         });
 
-        if (res.status === 404) {
-          setSyncPill('Online pripravené', 'ok');
-          if (notifyUser) showToast('Zatiaľ nie sú na serveri žiadne vzdialené dáta.', 'success');
-          return;
-        }
-
         if (!res.ok) {
-          throw new Error('Server neodpovedal.');
+          throw new Error('Firebase neodpovedala.');
         }
 
         const rawText = await res.text();
-        if (!rawText || rawText.trim() === '') {
-          setSyncPill('Online pripravené', 'ok');
+        if (!rawText || rawText.trim() === '' || rawText.trim() === 'null') {
+          setSyncPill('Online synchronizácia aktívna', 'ok');
+          if (notifyUser) showToast('Zatiaľ nie sú v databáze žiadne vzdialené dáta.', 'success');
           return;
         }
 
@@ -933,7 +979,7 @@
         const remoteUpdatedAt = Number(data?.updatedAt || 0);
 
         if (Array.isArray(data?.fighters) && Array.isArray(data?.matches)) {
-          if (remoteUpdatedAt >= Number(state.updatedAt || 0)) {
+          if (remoteUpdatedAt >= Number(state.updatedAt || 0) || state.fighters.length === 0) {
             state.fighters = data.fighters;
             state.matches = data.matches;
             state.updatedAt = remoteUpdatedAt || Date.now();
@@ -943,7 +989,7 @@
         }
 
         setSyncPill('Online synchronizácia aktívna', 'ok');
-        if (notifyUser) showToast('Dáta boli obnovené zo servera.', 'success');
+        if (notifyUser) showToast('Dáta boli obnovené z Firebase.', 'success');
       } catch (err) {
         setSyncPill('Iba lokálne (offline záložný režim)', 'warn');
         if (notifyUser) showToast('Online obnovenie zlyhalo, zobrazujú sa lokálne dáta.', 'error');
@@ -1875,15 +1921,15 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
+      const fbInput = document.getElementById('firebaseUrlInput');
+      if (fbInput && state.firebaseUrl) {
+        fbInput.value = state.firebaseUrl;
+      }
       switchView('zapasy');
       refreshCloudState(false);
       setInterval(() => {
         refreshCloudState(false);
-      }, 20000);
-
-      document.addEventListener('contextmenu', (e) => {
-        e.preventDefault();
-      });
+      }, 10000);
 
       document.addEventListener('keydown', (e) => {
         const key = e.key.toLowerCase();
