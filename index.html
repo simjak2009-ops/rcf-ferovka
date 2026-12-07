@@ -1031,15 +1031,15 @@
           const remoteMatches = Array.isArray(data.matches) ? data.matches : [];
           const remoteUpdatedAt = Number(data?.updatedAt || 0);
 
-          // Ak je vzdialený zápis novší ako lokálny stav a používateľ práve neodosiela zmenu,
-          // vezme sa vzdialený stav priamo (aby sa prejavilo aj zmazanie položiek na inom zariadení)
+          // Ak je vzdialený zápis novší alebo majú zariadenia rozladený čas,
+          // berieme vzdialený zoznam ak existuje, inak zlučujeme položky z oboch strán
           const nextFighters =
-            remoteUpdatedAt > Number(state.updatedAt || 0)
+            remoteFighters.length > 0 && remoteUpdatedAt > Number(state.updatedAt || 0)
               ? remoteFighters
               : mergeFightersLists(state.fighters, remoteFighters);
 
           const nextMatches =
-            remoteUpdatedAt > Number(state.updatedAt || 0)
+            remoteMatches.length > 0 && remoteUpdatedAt > Number(state.updatedAt || 0)
               ? remoteMatches
               : mergeMatchesLists(state.matches, remoteMatches);
 
