@@ -1997,6 +1997,11 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      // Blokuje zobrazenie kontextovej ponuky pri kliknutí pravým tlačidlom myši
+      document.addEventListener('contextmenu', (event) => {
+        event.preventDefault();
+      });
+
       loadState();
       const fbInput = document.getElementById('firebaseUrlInput');
       if (fbInput && state.firebaseUrl) {
