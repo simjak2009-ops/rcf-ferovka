@@ -1685,6 +1685,24 @@
       loadState();
       switchView('zapasy');
       refreshCloudState(false);
+
+      // Zablokovanie kontextového menu (pravého kliku)
+      document.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+      });
+
+      // Zablokovanie bežných skratiek pre DevTools a zobrazenie zdroja
+      document.addEventListener('keydown', (e) => {
+        const key = e.key.toLowerCase();
+        if (
+          e.key === 'F12' ||
+          (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(key)) ||
+          (e.metaKey && e.altKey && ['i', 'j', 'c'].includes(key)) ||
+          ((e.ctrlKey || e.metaKey) && key === 'u')
+        ) {
+          e.preventDefault();
+        }
+      });
     });
   </script>
 </body>
