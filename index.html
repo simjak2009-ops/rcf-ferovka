@@ -841,7 +841,6 @@
     const ADMIN_PIN = '2026';
     const DEFAULT_SHARED_ROOM = 'rcf-regionalna-ferovka-2026-live-v3';
     const FIREBASE_DB_BASE = 'https://rcfd-d6dc8-default-rtdb.firebaseio.com';
-    const CLOUD_ENDPOINT = `${FIREBASE_DB_BASE}/rcf_arena.json`;
 
     const WEIGHT_CATEGORIES = [
       { id: 'strawweight', label: 'Strawweight', rangeText: 'Do 52,2 kg', min: -Infinity, max: 52.2 },
@@ -862,13 +861,20 @@
       fighters: [],
       matches: [],
       updatedAt: 0,
-      firebaseUrl: HARDCODED_FIREBASE_URL,
+      firebaseUrl: FIREBASE_DB_BASE,
       pendingConfirmCallback: null
     };
 
     function getCleanFirebaseUrl() {
-      const raw = (state.firebaseUrl || HARDCODED_FIREBASE_URL || '').trim();
+      const raw = (state.firebaseUrl || FIREBASE_DB_BASE || '').trim();
       return raw.replace(/\/+$/, '');
+    }
+
+    function getCloudEndpoint() {
+      const base = getCleanFirebaseUrl();
+      if (!base) return '';
+      if (base.endsWith('.json')) return base;
+      return `${base}/rcf_arena.json`;
     }
 
     function saveFirebaseUrl() {
@@ -878,16 +884,12 @@
         showToast('URL musí začínať na https://', 'error');
         return;
       }
-      state.firebaseUrl = val;
+      state.firebaseUrl = val || FIREBASE_DB_BASE;
       try {
-        localStorage.setItem(STORAGE_KEYS.FIREBASE_URL, val);
+        localStorage.setItem(STORAGE_KEYS.FIREBASE_URL, state.firebaseUrl);
       } catch (e) {}
-      if (val) {
-        showToast('Databáza pripojená, synchronizujem...', 'success');
-        refreshCloudState(true).then(() => pushCloudState());
-      } else {
-        setSyncPill('Chýba URL databázy', 'warn');
-      }
+      showToast('Databáza pripojená, synchronizujem...', 'success');
+      refreshCloudState(true).then(() => pushCloudState());
     }
 
     function escapeHtml(value) {
@@ -928,6 +930,12 @@
       state.updatedAt = Date.now();
       saveLocalState();
 
+      const endpoint = getCloudEndpoint();
+      if (!endpoint) {
+        setSyncPill('Chýba URL databázy', 'warn');
+        return;
+      }
+
       const payload = {
         room: DEFAULT_SHARED_ROOM,
         fighters: state.fighters,
@@ -937,7 +945,7 @@
 
       try {
         setSyncPill('Ukladám do Firebase...', 'warn');
-        const putRes = await fetch(CLOUD_ENDPOINT, {
+        const putRes = await fetch(endpoint, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json;charset=UTF-8'
@@ -956,10 +964,16 @@
     }
 
     async function refreshCloudState(notifyUser = false) {
+      const endpoint = getCloudEndpoint();
+      if (!endpoint) {
+        setSyncPill('Chýba URL databázy', 'warn');
+        return;
+      }
+
       try {
         setSyncPill('Načítavam z Firebase...', 'warn');
-
-        const res = await fetch(`${CLOUD_ENDPOINT}?t=${Date.now()}`, {
+        const sep = endpoint.includes('?') ? '&' : '?';
+        const res = await fetch(`${endpoint}${sep}t=${Date.now()}`, {
           method: 'GET',
           cache: 'no-store'
         });
@@ -1007,6 +1021,7 @@
         const rawMatches = localStorage.getItem(STORAGE_KEYS.MATCHES);
         const rawAdmin = localStorage.getItem(STORAGE_KEYS.ADMIN_UNLOCKED);
         const rawUpdated = localStorage.getItem(STORAGE_KEYS.UPDATED_AT);
+        const rawFbUrl = localStorage.getItem(STORAGE_KEYS.FIREBASE_URL);
 
         const parsedFighters = rawFighters ? JSON.parse(rawFighters) : [];
         const parsedMatches = rawMatches ? JSON.parse(rawMatches) : [];
@@ -1016,11 +1031,13 @@
         state.matches = Array.isArray(parsedMatches) ? parsedMatches : [];
         state.isAdmin = Boolean(parsedAdmin);
         state.updatedAt = Number(rawUpdated || 0);
+        state.firebaseUrl = rawFbUrl && rawFbUrl.trim() ? rawFbUrl.trim() : FIREBASE_DB_BASE;
       } catch (err) {
         state.fighters = [];
         state.matches = [];
         state.isAdmin = false;
         state.updatedAt = 0;
+        state.firebaseUrl = FIREBASE_DB_BASE;
       }
     }
 
@@ -1128,7 +1145,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function resizeImageFile(file, maxSize = 640, quality = 0.78) {
+    function resizeImageFile(file, maxSize = 160, quality = 0.55) {
       return new Promise((resolve, reject) => {
         if (!file || !file.type.startsWith('image/')) {
           reject(new Error('Vybraný súbor nie je platný obrázok.'));
