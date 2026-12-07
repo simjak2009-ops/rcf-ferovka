@@ -491,7 +491,7 @@
                     class="block w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-black hover:file:bg-amber-300 cursor-pointer"
                   />
                   <p id="regPhotoMeta" class="text-xs text-zinc-400">
-                    Fotka sa automaticky zmenší (max. 240px) a komprimuje pred online uložením.
+                    Fotka sa automaticky zmenší (max. 160px) a komprimuje pred online uložením.
                   </p>
                   <input id="regPhotoData" type="hidden" />
                 </div>
@@ -730,7 +730,7 @@
                       onchange="handlePhotoInputChange(event, 'admPhotoData', 'admPhotoPreview', 'admPhotoPlaceholder', 'admPhotoMeta')"
                       class="block w-full text-xs text-zinc-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-white/15 file:text-white hover:file:bg-white/25 cursor-pointer"
                     />
-                    <p id="admPhotoMeta" class="text-[11px] text-zinc-400 mt-1 truncate">Automatické zmenšenie na max. 240px.</p>
+                    <p id="admPhotoMeta" class="text-[11px] text-zinc-400 mt-1 truncate">Automatické zmenšenie na max. 160px.</p>
                     <input id="admPhotoData" type="hidden" />
                   </div>
                 </div>
@@ -813,9 +813,8 @@
     };
 
     const ADMIN_PIN = '2026';
-    const DEFAULT_SHARED_ROOM = 'rcf-regionalna-ferovka-2026-v2';
-    const KVDB_BUCKET = '9sX3kLpQ8vR2mN7wT4yB1z';
-    const CLOUD_ENDPOINT = `https://kvdb.io/${KVDB_BUCKET}/${encodeURIComponent(DEFAULT_SHARED_ROOM)}`;
+    const DEFAULT_SHARED_ROOM = 'rcf-regionalna-ferovka-2026-live-v3';
+    const CLOUD_ENDPOINT = `https://textdb.dev/api/data/${encodeURIComponent(DEFAULT_SHARED_ROOM)}`;
 
     const WEIGHT_CATEGORIES = [
       { id: 'strawweight', label: 'Strawweight', rangeText: 'Do 52,2 kg', min: -Infinity, max: 52.2 },
@@ -890,7 +889,7 @@
         const putRes = await fetch(CLOUD_ENDPOINT, {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'text/plain;charset=UTF-8'
           },
           body: JSON.stringify(payload)
         });
@@ -925,7 +924,7 @@
         }
 
         const rawText = await res.text();
-        if (!rawText) {
+        if (!rawText || rawText.trim() === '') {
           setSyncPill('Online pripravené', 'ok');
           return;
         }
@@ -1145,7 +1144,7 @@
 
       try {
         if (metaEl) metaEl.textContent = 'Zmenšujem fotografiu...';
-        const res = await resizeImageFile(file, 240, 0.62);
+        const res = await resizeImageFile(file, 160, 0.55);
         if (hiddenEl) hiddenEl.value = res.dataUrl;
         if (previewEl) {
           previewEl.src = res.dataUrl;
@@ -1162,7 +1161,7 @@
           previewEl.classList.add('hidden');
         }
         if (placeholderEl) placeholderEl.classList.remove('hidden');
-        if (metaEl) metaEl.textContent = 'Automatické zmenšenie na max. 240px.';
+        if (metaEl) metaEl.textContent = 'Automatické zmenšenie na max. 160px.';
         showToast(err?.message || 'Nepodarilo sa spracovať fotografiu.', 'error');
       }
     }
@@ -1226,7 +1225,7 @@
         img.classList.add('hidden');
       }
       if (ph) ph.classList.remove('hidden');
-      if (meta) meta.textContent = 'Fotka sa automaticky zmenší (max. 240px) a komprimuje pred online uložením.';
+      if (meta) meta.textContent = 'Fotka sa automaticky zmenší (max. 160px) a komprimuje pred online uložením.';
       if (catPrev) catPrev.textContent = 'Zadaj váhu';
     }
 
@@ -1284,7 +1283,7 @@
       document.getElementById('admPhotoData').value = '';
       document.getElementById('admPhotoPreview').classList.add('hidden');
       document.getElementById('admPhotoPlaceholder').classList.remove('hidden');
-      document.getElementById('admPhotoMeta').textContent = 'Automatické zmenšenie na max. 640px.';
+      document.getElementById('admPhotoMeta').textContent = 'Automatické zmenšenie na max. 160px.';
 
       showToast(`Zápasník "${name}" bol pridaný do databázy.`, 'success');
       renderAll();
