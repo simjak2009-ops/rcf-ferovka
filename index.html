@@ -535,7 +535,7 @@
             <div>
               <h3 class="font-display text-2xl text-amber-300">Online databáza (Firebase URL)</h3>
               <p class="text-xs text-zinc-400">
-                Vlož URL svojej Firebase Realtime Database (napr. <span class="font-mono text-zinc-300">https://tvoj-projekt-default-rtdb.europe-west1.firebasedatabase.app</span>), aby sa registrácie synchronizovali medzi všetkými mobilmi.
+                Pripojená databáza: <span class="font-mono text-zinc-300">https://rcfd-d6dc8-default-rtdb.firebaseio.com</span>
               </p>
             </div>
           </div>
@@ -830,6 +830,7 @@
   </div>
 
   <script>
+    // Kľúče pre ukladanie v prehliadači a pripojenie k Firebase Realtime Database
     const STORAGE_KEYS = {
       FIGHTERS: 'rcf_fighters_v1',
       MATCHES: 'rcf_matches_v1',
@@ -865,11 +866,13 @@
       pendingConfirmCallback: null
     };
 
+    // Vráti očistenú základnú URL databázy bez koncových lomiek
     function getCleanFirebaseUrl() {
       const raw = (state.firebaseUrl || FIREBASE_DB_BASE || '').trim();
       return raw.replace(/\/+$/, '');
     }
 
+    // Vráti presný JSON endpoint pre Firebase Realtime Database
     function getCloudEndpoint() {
       const base = getCleanFirebaseUrl();
       if (!base) return '';
@@ -877,6 +880,7 @@
       return `${base}/rcf_arena.json`;
     }
 
+    // Uloží vlastnú Firebase URL a okamžite synchronizuje dáta
     function saveFirebaseUrl() {
       const input = document.getElementById('firebaseUrlInput');
       const val = (input?.value || '').trim().replace(/\/+$/, '');
@@ -887,11 +891,14 @@
       state.firebaseUrl = val || FIREBASE_DB_BASE;
       try {
         localStorage.setItem(STORAGE_KEYS.FIREBASE_URL, state.firebaseUrl);
-      } catch (e) {}
+      } catch (e) {
+        // Ignoruj obmedzenie úložiska ak nie je dostupné
+      }
       showToast('Databáza pripojená, synchronizujem...', 'success');
       refreshCloudState(true).then(() => pushCloudState());
     }
 
+    // Bezpečné escapovanie textu do HTML
     function escapeHtml(value) {
       return String(value ?? '')
         .replace(/&/g, '&amp;')
@@ -901,6 +908,7 @@
         .replace(/'/g, '&#39;');
     }
 
+    // Aktualizuje stavový odznak synchronizácie v hlavičke
     function setSyncPill(text, tone = 'neutral') {
       const el = document.getElementById('syncStatusPill');
       if (!el) return;
@@ -915,6 +923,7 @@
       el.textContent = text;
     }
 
+    // Uloží aktuálny stav do localStorage
     function saveLocalState() {
       try {
         localStorage.setItem(STORAGE_KEYS.FIGHTERS, JSON.stringify(state.fighters));
@@ -926,6 +935,7 @@
       }
     }
 
+    // Zapíše celý aktuálny stav (zápasníkov aj zápasy) do Firebase
     async function pushCloudState() {
       state.updatedAt = Date.now();
       saveLocalState();
@@ -964,6 +974,7 @@
       }
     }
 
+    // Spojí zoznamy zápasníkov tak, aby sa zachovali položky z oboch zariadení
     function mergeFightersLists(localList, remoteList) {
       const map = new Map();
       (Array.isArray(remoteList) ? remoteList : []).forEach((item) => {
@@ -975,6 +986,7 @@
       return Array.from(map.values());
     }
 
+    // Spojí zoznamy zápasov tak, aby sa zachovali položky z oboch zariadení
     function mergeMatchesLists(localList, remoteList) {
       const map = new Map();
       (Array.isArray(remoteList) ? remoteList : []).forEach((item) => {
@@ -986,6 +998,7 @@
       return Array.from(map.values());
     }
 
+    // Stiahne najnovšie dáta z Firebase a prekreslí stránku
     async function refreshCloudState(notifyUser = false) {
       const endpoint = getCloudEndpoint();
       if (!endpoint) {
@@ -1014,16 +1027,29 @@
 
         const data = JSON.parse(rawText);
         if (Array.isArray(data?.fighters) || Array.isArray(data?.matches)) {
-          const mergedFighters = mergeFightersLists(state.fighters, data.fighters);
-          const mergedMatches = mergeMatchesLists(state.matches, data.matches);
+          const remoteFighters = Array.isArray(data.fighters) ? data.fighters : [];
+          const remoteMatches = Array.isArray(data.matches) ? data.matches : [];
+          const remoteUpdatedAt = Number(data?.updatedAt || 0);
+
+          // Ak je vzdialený zápis novší ako lokálny stav a používateľ práve neodosiela zmenu,
+          // vezme sa vzdialený stav priamo (aby sa prejavilo aj zmazanie položiek na inom zariadení)
+          const nextFighters =
+            remoteUpdatedAt > Number(state.updatedAt || 0)
+              ? remoteFighters
+              : mergeFightersLists(state.fighters, remoteFighters);
+
+          const nextMatches =
+            remoteUpdatedAt > Number(state.updatedAt || 0)
+              ? remoteMatches
+              : mergeMatchesLists(state.matches, remoteMatches);
 
           const changed =
-            JSON.stringify(mergedFighters) !== JSON.stringify(state.fighters) ||
-            JSON.stringify(mergedMatches) !== JSON.stringify(state.matches);
+            JSON.stringify(nextFighters) !== JSON.stringify(state.fighters) ||
+            JSON.stringify(nextMatches) !== JSON.stringify(state.matches);
 
-          state.fighters = mergedFighters;
-          state.matches = mergedMatches;
-          state.updatedAt = Number(data?.updatedAt || Date.now());
+          state.fighters = nextFighters;
+          state.matches = nextMatches;
+          state.updatedAt = Math.max(Number(state.updatedAt || 0), remoteUpdatedAt);
           saveLocalState();
 
           if (changed || notifyUser) {
@@ -1039,58 +1065,13 @@
       }
     }
 
-    async function refreshCloudState(notifyUser = false) {
-      const endpoint = getCloudEndpoint();
-      if (!endpoint) {
-        setSyncPill('Chýba URL databázy', 'warn');
-        return;
-      }
-
-      try {
-        setSyncPill('Načítavam z Firebase...', 'warn');
-        const sep = endpoint.includes('?') ? '&' : '?';
-        const res = await fetch(`${endpoint}${sep}t=${Date.now()}`, {
-          method: 'GET',
-          cache: 'no-store'
-        });
-
-        if (!res.ok) {
-          throw new Error('Firebase neodpovedala.');
-        }
-
-        const rawText = await res.text();
-        if (!rawText || rawText.trim() === '' || rawText.trim() === 'null') {
-          setSyncPill('Online synchronizácia aktívna', 'ok');
-          if (notifyUser) showToast('Zatiaľ nie sú v databáze žiadne vzdialené dáta.', 'success');
-          return;
-        }
-
-        const data = JSON.parse(rawText);
-        const remoteUpdatedAt = Number(data?.updatedAt || 0);
-
-        if (Array.isArray(data?.fighters) && Array.isArray(data?.matches)) {
-          if (remoteUpdatedAt >= Number(state.updatedAt || 0) || state.fighters.length === 0) {
-            state.fighters = data.fighters;
-            state.matches = data.matches;
-            state.updatedAt = remoteUpdatedAt || Date.now();
-            saveLocalState();
-            renderAll();
-          }
-        }
-
-        setSyncPill('Online synchronizácia aktívna', 'ok');
-        if (notifyUser) showToast('Dáta boli obnovené z Firebase.', 'success');
-      } catch (err) {
-        setSyncPill('Iba lokálne (offline záložný režim)', 'warn');
-        if (notifyUser) showToast('Online obnovenie zlyhalo, zobrazujú sa lokálne dáta.', 'error');
-      }
-    }
-
+    // Uloží lokálne aj do Firebase
     function saveState() {
       saveLocalState();
       pushCloudState();
     }
 
+    // Načíta lokálny stav pri štarte stránky
     function loadState() {
       try {
         const rawFighters = localStorage.getItem(STORAGE_KEYS.FIGHTERS);
@@ -1117,6 +1098,7 @@
       }
     }
 
+    // Určí váhovú divíziu podľa váhy v kg
     function getWeightCategory(weightKg) {
       const w = Number(weightKg);
       if (Number.isNaN(w)) return WEIGHT_CATEGORIES[0];
@@ -1194,6 +1176,7 @@
       modal.classList.remove('flex');
     }
 
+    // Prepína medzi záložkami Zápasy, Registrácia a Správa
     function switchView(viewName) {
       state.currentView = viewName;
 
@@ -1221,6 +1204,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // Zmenší a skomprimuje fotografiu v prehliadači pred odoslaním do databázy
     function resizeImageFile(file, maxSize = 160, quality = 0.55) {
       return new Promise((resolve, reject) => {
         if (!file || !file.type.startsWith('image/')) {
@@ -1317,6 +1301,7 @@
       return `${w}-${l}-${d}`;
     }
 
+    // Spracuje verejnú registráciu zápasníka a uloží do Firebase
     async function handleRegisterSubmit(event) {
       event.preventDefault();
 
@@ -2023,18 +2008,6 @@
       setInterval(() => {
         refreshCloudState(false);
       }, 10000);
-
-      document.addEventListener('keydown', (e) => {
-        const key = e.key.toLowerCase();
-        if (
-          e.key === 'F12' ||
-          (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(key)) ||
-          (e.metaKey && e.altKey && ['i', 'j', 'c'].includes(key)) ||
-          ((e.ctrlKey || e.metaKey) && key === 'u')
-        ) {
-          e.preventDefault();
-        }
-      });
     });
   </script>
 </body>
