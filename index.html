@@ -678,7 +678,7 @@
                     />
                   </div>
                   <div>
-                    <label for="admScore" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+                    <label for="admWins" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
                       Skóre (W-L-D)
                     </label>
                     <div class="grid grid-cols-3 gap-1.5">
@@ -1944,6 +1944,10 @@
       setInterval(() => {
         refreshCloudState(false);
       }, 20000);
+
+      document.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+      });
 
       document.addEventListener('keydown', (e) => {
         const key = e.key.toLowerCase();
