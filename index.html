@@ -938,8 +938,8 @@
 
       const payload = {
         room: DEFAULT_SHARED_ROOM,
-        fighters: state.fighters,
-        matches: state.matches,
+        fighters: Array.isArray(state.fighters) ? state.fighters : [],
+        matches: Array.isArray(state.matches) ? state.matches : [],
         updatedAt: state.updatedAt
       };
 
@@ -954,12 +954,88 @@
         });
 
         if (!putRes.ok) {
-          throw new Error('Chyba pri zápise do Firebase Realtime Database.');
+          throw new Error(`Firebase HTTP ${putRes.status}`);
         }
 
         setSyncPill('Online synchronizácia aktívna', 'ok');
       } catch (err) {
         setSyncPill('Chyba online zápisu (uložené lokálne)', 'warn');
+        showToast('Nepodarilo sa zapísať do Firebase. Skontroluj Rules v konzole Firebase.', 'error');
+      }
+    }
+
+    function mergeFightersLists(localList, remoteList) {
+      const map = new Map();
+      (Array.isArray(remoteList) ? remoteList : []).forEach((item) => {
+        if (item && item.id) map.set(item.id, item);
+      });
+      (Array.isArray(localList) ? localList : []).forEach((item) => {
+        if (item && item.id && !map.has(item.id)) map.set(item.id, item);
+      });
+      return Array.from(map.values());
+    }
+
+    function mergeMatchesLists(localList, remoteList) {
+      const map = new Map();
+      (Array.isArray(remoteList) ? remoteList : []).forEach((item) => {
+        if (item && item.id) map.set(item.id, item);
+      });
+      (Array.isArray(localList) ? localList : []).forEach((item) => {
+        if (item && item.id && !map.has(item.id)) map.set(item.id, item);
+      });
+      return Array.from(map.values());
+    }
+
+    async function refreshCloudState(notifyUser = false) {
+      const endpoint = getCloudEndpoint();
+      if (!endpoint) {
+        setSyncPill('Chýba URL databázy', 'warn');
+        return;
+      }
+
+      try {
+        setSyncPill('Načítavam z Firebase...', 'warn');
+        const sep = endpoint.includes('?') ? '&' : '?';
+        const res = await fetch(`${endpoint}${sep}t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+
+        if (!res.ok) {
+          throw new Error(`Firebase HTTP ${res.status}`);
+        }
+
+        const rawText = await res.text();
+        if (!rawText || rawText.trim() === '' || rawText.trim() === 'null') {
+          setSyncPill('Online synchronizácia aktívna', 'ok');
+          if (notifyUser) showToast('Zatiaľ nie sú v databáze žiadne vzdialené dáta.', 'success');
+          return;
+        }
+
+        const data = JSON.parse(rawText);
+        if (Array.isArray(data?.fighters) || Array.isArray(data?.matches)) {
+          const mergedFighters = mergeFightersLists(state.fighters, data.fighters);
+          const mergedMatches = mergeMatchesLists(state.matches, data.matches);
+
+          const changed =
+            JSON.stringify(mergedFighters) !== JSON.stringify(state.fighters) ||
+            JSON.stringify(mergedMatches) !== JSON.stringify(state.matches);
+
+          state.fighters = mergedFighters;
+          state.matches = mergedMatches;
+          state.updatedAt = Number(data?.updatedAt || Date.now());
+          saveLocalState();
+
+          if (changed || notifyUser) {
+            renderAll();
+          }
+        }
+
+        setSyncPill('Online synchronizácia aktívna', 'ok');
+        if (notifyUser) showToast('Dáta boli obnovené z Firebase.', 'success');
+      } catch (err) {
+        setSyncPill('Iba lokálne (offline záložný režim)', 'warn');
+        if (notifyUser) showToast('Online obnovenie zlyhalo (skontroluj Firebase Rules).', 'error');
       }
     }
 
