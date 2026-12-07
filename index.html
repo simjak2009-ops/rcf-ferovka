@@ -935,14 +935,14 @@
       }
     }
 
-    // Zapíše celý aktuálny stav (zápasníkov aj zápasy) do Firebase
+    // Zapíše aktuálny stav do Firebase, ak je pripojená a dostupná; inak nechá dáta lokálne
     async function pushCloudState() {
       state.updatedAt = Date.now();
       saveLocalState();
 
       const endpoint = getCloudEndpoint();
       if (!endpoint) {
-        setSyncPill('Chýba URL databázy', 'warn');
+        setSyncPill('Lokálny režim (bez Firebase)', 'neutral');
         return;
       }
 
@@ -969,8 +969,7 @@
 
         setSyncPill('Online synchronizácia aktívna', 'ok');
       } catch (err) {
-        setSyncPill('Chyba online zápisu (uložené lokálne)', 'warn');
-        showToast('Nepodarilo sa zapísať do Firebase. Skontroluj Rules v konzole Firebase.', 'error');
+        setSyncPill('Lokálny režim (Firebase vypnuté / nedostupné)', 'neutral');
       }
     }
 
@@ -1060,12 +1059,12 @@
         setSyncPill('Online synchronizácia aktívna', 'ok');
         if (notifyUser) showToast('Dáta boli obnovené z Firebase.', 'success');
       } catch (err) {
-        setSyncPill('Iba lokálne (offline záložný režim)', 'warn');
-        if (notifyUser) showToast('Online obnovenie zlyhalo (skontroluj Firebase Rules).', 'error');
+        setSyncPill('Lokálny režim (Firebase vypnuté / nedostupné)', 'neutral');
+        if (notifyUser) showToast('Firebase je vypnuté – používajú sa lokálne dáta v prehliadači.', 'success');
       }
     }
 
-    // Uloží lokálne aj do Firebase
+    // Uloží lokálne aj do Firebase (ak je dostupné)
     function saveState() {
       saveLocalState();
       pushCloudState();
@@ -2004,10 +2003,14 @@
         fbInput.value = state.firebaseUrl;
       }
       switchView('zapasy');
-      refreshCloudState(false);
-      setInterval(() => {
+      if (getCloudEndpoint()) {
         refreshCloudState(false);
-      }, 10000);
+        setInterval(() => {
+          refreshCloudState(false);
+        }, 10000);
+      } else {
+        setSyncPill('Lokálny režim (bez Firebase)', 'neutral');
+      }
     });
   </script>
 </body>
