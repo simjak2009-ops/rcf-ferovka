@@ -315,6 +315,20 @@
         </div>
 
         <div>
+          <div class="flex flex-wrap items-end justify-between gap-2 mb-4">
+            <div>
+              <h2 class="font-display text-3xl sm:text-4xl text-white tracking-wide">Výsledky zápasov</h2>
+              <p class="text-xs sm:text-sm text-zinc-400">
+                Prehľad ukončených duelov a zaznamenaných výsledkov.
+              </p>
+            </div>
+            <span id="resultsCountLabel" class="text-xs font-semibold text-zinc-400">0 výsledkov</span>
+          </div>
+
+          <div id="resultsList" class="space-y-4"></div>
+        </div>
+
+        <div>
           <div class="mb-4">
             <h2 class="font-display text-3xl sm:text-4xl text-white tracking-wide">Tabuľky podľa váhových kategórií</h2>
             <p class="text-xs sm:text-sm text-zinc-400">
@@ -399,16 +413,56 @@
               </div>
 
               <div>
-                <label for="regScore" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+                <span class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
                   Skóre (nepovinné)
-                </label>
-                <input
-                  id="regScore"
-                  type="text"
-                  placeholder="0-0-0"
-                  class="w-full rounded-xl bg-black/60 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400 transition"
-                />
-                <p class="text-[11px] text-zinc-500 mt-1">Predvolené: 0-0-0</p>
+                </span>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label for="regWins" class="block text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-1">
+                      Výhra
+                    </label>
+                    <input
+                      id="regWins"
+                      type="number"
+                      min="0"
+                      max="999"
+                      step="1"
+                      placeholder="0"
+                      class="w-full rounded-xl bg-black/60 border border-white/15 px-2.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400 transition"
+                    />
+                  </div>
+                  <div>
+                    <label for="regLosses" class="block text-[10px] font-bold uppercase tracking-wider text-red-300 mb-1">
+                      Prehra
+                    </label>
+                    <input
+                      id="regLosses"
+                      type="number"
+                      min="0"
+                      max="999"
+                      step="1"
+                      placeholder="0"
+                      class="w-full rounded-xl bg-black/60 border border-white/15 px-2.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400 transition"
+                    />
+                  </div>
+                  <div>
+                    <label for="regDraws" class="block text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-1">
+                      Remíza
+                    </label>
+                    <input
+                      id="regDraws"
+                      type="number"
+                      min="0"
+                      max="999"
+                      step="1"
+                      placeholder="0"
+                      class="w-full rounded-xl bg-black/60 border border-white/15 px-2.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400 transition"
+                    />
+                  </div>
+                </div>
+                <p class="text-[11px] text-zinc-400 mt-1">
+                  Nastav šípkami <strong class="text-white">Výhra</strong>, <strong class="text-white">Prehra</strong> a <strong class="text-white">Remíza</strong> (predvolené <span class="font-mono">0-0-0</span>).
+                </p>
               </div>
             </div>
 
@@ -625,14 +679,40 @@
                   </div>
                   <div>
                     <label for="admScore" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
-                      Skóre
+                      Skóre (W-L-D)
                     </label>
-                    <input
-                      id="admScore"
-                      type="text"
-                      placeholder="0-0-0"
-                      class="w-full rounded-xl bg-black/70 border border-white/15 px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
-                    />
+                    <div class="grid grid-cols-3 gap-1.5">
+                      <input
+                        id="admWins"
+                        type="number"
+                        min="0"
+                        max="999"
+                        step="1"
+                        title="Výhra"
+                        placeholder="0"
+                        class="w-full rounded-xl bg-black/70 border border-white/15 px-2 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+                      />
+                      <input
+                        id="admLosses"
+                        type="number"
+                        min="0"
+                        max="999"
+                        step="1"
+                        title="Prehra"
+                        placeholder="0"
+                        class="w-full rounded-xl bg-black/70 border border-white/15 px-2 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+                      />
+                      <input
+                        id="admDraws"
+                        type="number"
+                        min="0"
+                        max="999"
+                        step="1"
+                        title="Remíza"
+                        placeholder="0"
+                        class="w-full rounded-xl bg-black/70 border border-white/15 px-2 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -667,7 +747,7 @@
 
           <div class="rcf-panel p-6">
             <h3 class="font-display text-3xl text-white mb-1">Správa vypísaných zápasov</h3>
-            <p class="text-xs text-zinc-400 mb-4">Zoznam aktuálnych duelov s možnosťou ich kedykoľvek odstrániť.</p>
+            <p class="text-xs text-zinc-400 mb-4">Zoznam aktuálnych duelov s možnosťou nastaviť ich výsledok alebo ich odstrániť.</p>
             <div id="adminMatchesList" class="space-y-3"></div>
           </div>
 
@@ -790,7 +870,8 @@
           localStorage.setItem(STORAGE_KEYS.BLOB_ID, fromUrl);
           return fromUrl;
         }
-        return DEFAULT_SHARED_ROOM;
+        const saved = (localStorage.getItem(STORAGE_KEYS.BLOB_ID) || '').trim();
+        return saved || DEFAULT_SHARED_ROOM;
       } catch (e) {
         return DEFAULT_SHARED_ROOM;
       }
@@ -802,9 +883,54 @@
         localStorage.setItem(STORAGE_KEYS.MATCHES, JSON.stringify(state.matches));
         localStorage.setItem(STORAGE_KEYS.ADMIN_UNLOCKED, JSON.stringify(Boolean(state.isAdmin)));
         localStorage.setItem(STORAGE_KEYS.UPDATED_AT, String(state.updatedAt || Date.now()));
+        if (state.blobId) {
+          localStorage.setItem(STORAGE_KEYS.BLOB_ID, String(state.blobId));
+        }
       } catch (err) {
         showToast('Nepodarilo sa uložiť dáta do prehliadača (možný nedostatok miesta).', 'error');
       }
+    }
+
+    async function ensureCloudBlobId(payload) {
+      const currentId = (state.blobId || '').trim();
+      const isHexBlobId = /^[a-f0-9-]{20,}$/i.test(currentId);
+
+      if (isHexBlobId) {
+        return currentId;
+      }
+
+      const createRes = await fetch(JSONBLOB_API, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!createRes.ok) {
+        throw new Error('Nepodarilo sa vytvoriť spoločné online úložisko.');
+      }
+
+      const locationHeader = createRes.headers.get('Location') || createRes.headers.get('X-JsonBlob') || '';
+      const matchedId = locationHeader.match(/([a-f0-9-]{20,})$/i)?.[1];
+      let createdId = matchedId || '';
+
+      if (!createdId) {
+        try {
+          const createdJson = await createRes.json();
+          createdId = String(createdJson?.id || '');
+        } catch (e) {
+          createdId = '';
+        }
+      }
+
+      if (createdId) {
+        state.blobId = createdId;
+        saveLocalState();
+      }
+
+      return createdId;
     }
 
     async function pushCloudState() {
@@ -812,6 +938,7 @@
       saveLocalState();
 
       const payload = {
+        room: DEFAULT_SHARED_ROOM,
         fighters: state.fighters,
         matches: state.matches,
         updatedAt: state.updatedAt
@@ -819,25 +946,23 @@
 
       try {
         setSyncPill('Ukladám online...', 'warn');
-        const roomKey = encodeURIComponent(state.blobId || DEFAULT_SHARED_ROOM);
-        const putRes = await fetch(`${JSONBLOB_API}/${roomKey}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify(payload)
-        });
-        if (!putRes.ok) {
-          await fetch(JSONBLOB_API, {
-            method: 'POST',
+        const blobId = await ensureCloudBlobId(payload);
+
+        if (blobId) {
+          const putRes = await fetch(`${JSONBLOB_API}/${encodeURIComponent(blobId)}`, {
+            method: 'PUT',
             headers: {
               'Content-Type': 'application/json',
               'Accept': 'application/json'
             },
             body: JSON.stringify(payload)
           });
+
+          if (!putRes.ok) {
+            throw new Error('Chyba pri zápise do online úložiska.');
+          }
         }
+
         setSyncPill('Online synchronizácia aktívna', 'ok');
       } catch (err) {
         setSyncPill('Iba lokálne (offline záložný režim)', 'warn');
@@ -845,19 +970,30 @@
     }
 
     async function refreshCloudState(notifyUser = false) {
-      const roomKey = encodeURIComponent(state.blobId || DEFAULT_SHARED_ROOM);
+      const currentId = (state.blobId || '').trim();
+      const isHexBlobId = /^[a-f0-9-]{20,}$/i.test(currentId);
+
       try {
         setSyncPill('Načítavam online dáta...', 'warn');
-        const res = await fetch(`${JSONBLOB_API}/${roomKey}`, {
+
+        if (!isHexBlobId) {
+          setSyncPill('Online pripravené (uloží sa pri prvej zmene)', 'neutral');
+          if (notifyUser) showToast('Zatiaľ neboli uložené žiadne online dáta.', 'success');
+          return;
+        }
+
+        const res = await fetch(`${JSONBLOB_API}/${encodeURIComponent(currentId)}`, {
           method: 'GET',
           headers: { 'Accept': 'application/json' },
           cache: 'no-store'
         });
+
         if (!res.ok) {
           setSyncPill('Online pripravené', 'neutral');
           if (notifyUser) showToast('Zatiaľ nie sú na serveri žiadne vzdialené dáta.', 'success');
           return;
         }
+
         const data = await res.json();
         const remoteUpdatedAt = Number(data?.updatedAt || 0);
 
@@ -870,6 +1006,7 @@
             renderAll();
           }
         }
+
         setSyncPill('Online synchronizácia aktívna', 'ok');
         if (notifyUser) showToast('Dáta boli obnovené.', 'success');
       } catch (err) {
@@ -1081,21 +1218,39 @@
         }
         if (placeholderEl) placeholderEl.classList.add('hidden');
         if (metaEl) {
-          metaEl.textContent = `Upravené na ${res.width}×${res.height} px (~${res.approxKb} kB)`;
+          metaEl.textContent = `Pripravené (${res.width}×${res.height} px, cca ${res.approxKb} kB)`;
         }
       } catch (err) {
-        showToast(err.message || 'Chyba pri spracovaní fotky.', 'error');
-        event.target.value = '';
+        if (hiddenEl) hiddenEl.value = '';
+        if (previewEl) {
+          previewEl.src = '';
+          previewEl.classList.add('hidden');
+        }
+        if (placeholderEl) placeholderEl.classList.remove('hidden');
+        if (metaEl) metaEl.textContent = 'Automatické zmenšenie na max. 640px.';
+        showToast(err?.message || 'Nepodarilo sa spracovať fotografiu.', 'error');
       }
     }
 
-    function handleRegisterSubmit(event) {
+    function formatWldScore(winsId, lossesId, drawsId) {
+      const wVal = parseInt(document.getElementById(winsId)?.value, 10);
+      const lVal = parseInt(document.getElementById(lossesId)?.value, 10);
+      const dVal = parseInt(document.getElementById(drawsId)?.value, 10);
+
+      const w = Number.isNaN(wVal) || wVal < 0 ? 0 : wVal;
+      const l = Number.isNaN(lVal) || lVal < 0 ? 0 : lVal;
+      const d = Number.isNaN(dVal) || dVal < 0 ? 0 : dVal;
+
+      return `${w}-${l}-${d}`;
+    }
+
+    async function handleRegisterSubmit(event) {
       event.preventDefault();
 
       const name = document.getElementById('regName').value.trim();
       const height = parseFloat(document.getElementById('regHeight').value);
       const weight = parseFloat(document.getElementById('regWeight').value);
-      const rawScore = document.getElementById('regScore').value.trim();
+      const formattedScore = formatWldScore('regWins', 'regLosses', 'regDraws');
       const photo = document.getElementById('regPhotoData').value;
 
       if (!name || Number.isNaN(height) || Number.isNaN(weight) || !photo) {
@@ -1108,13 +1263,13 @@
         name,
         height,
         weight,
-        score: rawScore || '0-0-0',
+        score: formattedScore,
         photo,
         createdAt: new Date().toISOString()
       };
 
       state.fighters.push(newFighter);
-      saveState();
+      await pushCloudState();
       resetRegisterForm();
 
       const cat = formatCategoryLabel(getWeightCategory(weight));
@@ -1168,7 +1323,7 @@
       const contact = document.getElementById('admContact').value.trim();
       const height = parseFloat(document.getElementById('admHeight').value);
       const weight = parseFloat(document.getElementById('admWeight').value);
-      const score = document.getElementById('admScore').value.trim() || '0-0-0';
+      const score = formatWldScore('admWins', 'admLosses', 'admDraws');
       const photo = document.getElementById('admPhotoData').value;
 
       if (!name || Number.isNaN(height) || Number.isNaN(weight) || !photo) {
@@ -1223,6 +1378,8 @@
         fighterBId,
         date: dateText,
         venue: venueText,
+        resultType: '',
+        resultNote: '',
         createdAt: new Date().toISOString()
       });
 
@@ -1231,6 +1388,40 @@
       document.getElementById('matchVenue').value = '';
       showToast('Nový zápas bol pridaný na kartu.', 'success');
       renderAll();
+    }
+
+    function setMatchResult(matchId) {
+      if (!state.isAdmin) return;
+      const match = state.matches.find((m) => m.id === matchId);
+      if (!match) return;
+
+      const typeSelect = document.getElementById(`resultType_${matchId}`);
+      const noteInput = document.getElementById(`resultNote_${matchId}`);
+      if (!typeSelect) return;
+
+      match.resultType = typeSelect.value || '';
+      match.resultNote = (noteInput?.value || '').trim();
+
+      saveState();
+      showToast('Výsledok zápasu bol uložený.', 'success');
+      renderAll();
+    }
+
+    function formatMatchResultBadge(match, fA, fB) {
+      const nameA = escapeHtml(fA?.name || 'Roh A');
+      const nameB = escapeHtml(fB?.name || 'Roh B');
+      const note = match.resultNote ? ` • <span class="text-zinc-300 font-normal">${escapeHtml(match.resultNote)}</span>` : '';
+
+      if (match.resultType === 'A') {
+        return `<span class="inline-flex flex-wrap items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">🏆 Výhra: ${nameA}${note}</span>`;
+      }
+      if (match.resultType === 'B') {
+        return `<span class="inline-flex flex-wrap items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">🏆 Výhra: ${nameB}${note}</span>`;
+      }
+      if (match.resultType === 'DRAW') {
+        return `<span class="inline-flex flex-wrap items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30">🤝 Remíza${note}</span>`;
+      }
+      return '';
     }
 
     function deleteMatch(matchId) {
@@ -1362,7 +1553,10 @@
           return `
             <article class="rcf-panel p-4 sm:p-6 border border-white/10">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-white/10">
-                <span class="font-display text-2xl text-amber-300 tracking-wide">Zápas #${idx + 1}</span>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="font-display text-2xl text-amber-300 tracking-wide">Zápas #${idx + 1}</span>
+                  ${formatMatchResultBadge(match, fA, fB)}
+                </div>
                 ${metaHtml}
               </div>
 
@@ -1378,6 +1572,56 @@
                 ${renderMatchFighterCard(fB, 'Roh B')}
               </div>
             </article>
+          `;
+        })
+        .join('');
+    }
+
+    function renderResults() {
+      const listEl = document.getElementById('resultsList');
+      const labelEl = document.getElementById('resultsCountLabel');
+      if (!listEl || !labelEl) return;
+
+      const finished = state.matches
+        .map((match, idx) => ({ match, matchNumber: idx + 1 }))
+        .filter(({ match }) => Boolean(match.resultType));
+
+      labelEl.textContent = `${finished.length} ${finished.length === 1 ? 'výsledok' : finished.length >= 2 && finished.length <= 4 ? 'výsledky' : 'výsledkov'}`;
+
+      if (finished.length === 0) {
+        listEl.innerHTML = `
+          <div class="rcf-panel p-6 text-center border border-dashed border-white/15">
+            <p class="text-sm text-zinc-400">
+              Zatiaľ nie sú zadané žiadne výsledky zápasov. Organizátor ich vie doplniť v sekcii <span class="text-amber-300 font-semibold">Správa</span>.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = finished
+        .map(({ match, matchNumber }) => {
+          const fA = state.fighters.find((f) => f.id === match.fighterAId);
+          const fB = state.fighters.find((f) => f.id === match.fighterBId);
+
+          return `
+            <div class="rcf-panel p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border border-white/10">
+              <div class="space-y-1">
+                <div class="text-xs uppercase tracking-wider font-bold text-zinc-400">
+                  Zápas #${matchNumber}
+                  ${match.date ? ` • ${escapeHtml(match.date)}` : ''}
+                  ${match.venue ? ` • ${escapeHtml(match.venue)}` : ''}
+                </div>
+                <div class="font-display text-2xl sm:text-3xl text-white">
+                  ${escapeHtml(fA?.name || 'Zápasník 1')}
+                  <span class="text-amber-300 mx-2">VS</span>
+                  ${escapeHtml(fB?.name || 'Zápasník 2')}
+                </div>
+              </div>
+              <div>
+                ${formatMatchResultBadge(match, fA, fB)}
+              </div>
+            </div>
           `;
         })
         .join('');
@@ -1574,24 +1818,54 @@
             .map((m, i) => {
               const fA = state.fighters.find((f) => f.id === m.fighterAId);
               const fB = state.fighters.find((f) => f.id === m.fighterBId);
+              const nameA = escapeHtml(fA?.name || 'Roh A');
+              const nameB = escapeHtml(fB?.name || 'Roh B');
               return `
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-black/55 border border-white/10 rounded-xl p-3.5">
-                  <div>
-                    <div class="font-bold text-white text-sm sm:text-base">
-                      #${i + 1}: ${escapeHtml(fA?.name || 'Neznámy')} <span class="text-amber-300 font-display text-lg mx-1">VS</span> ${escapeHtml(fB?.name || 'Neznámy')}
+                <div class="flex flex-col gap-3 bg-black/55 border border-white/10 rounded-xl p-3.5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div class="font-bold text-white text-sm sm:text-base">
+                        #${i + 1}: ${nameA} <span class="text-amber-300 font-display text-lg mx-1">VS</span> ${nameB}
+                      </div>
+                      <div class="text-xs text-zinc-400 mt-0.5">
+                        ${m.date ? `Dátum: ${escapeHtml(m.date)}` : 'Dátum neuvedený'}
+                        ${m.venue ? ` • Miesto: ${escapeHtml(m.venue)}` : ''}
+                      </div>
                     </div>
-                    <div class="text-xs text-zinc-400 mt-0.5">
-                      ${m.date ? `Dátum: ${escapeHtml(m.date)}` : 'Dátum neuvedený'}
-                      ${m.venue ? ` • Miesto: ${escapeHtml(m.venue)}` : ''}
-                    </div>
+                    <button
+                      type="button"
+                      onclick="deleteMatch('${m.id}')"
+                      class="px-3.5 py-2 rounded-lg text-xs font-bold bg-red-950/70 hover:bg-red-800/80 text-red-200 border border-red-500/30 transition shrink-0"
+                    >
+                      Odstrániť zápas
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onclick="deleteMatch('${m.id}')"
-                    class="px-3.5 py-2 rounded-lg text-xs font-bold bg-red-950/70 hover:bg-red-800/80 text-red-200 border border-red-500/30 transition shrink-0"
-                  >
-                    Odstrániť zápas
-                  </button>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 pt-2 border-t border-white/10">
+                    <select
+                      id="resultType_${m.id}"
+                      class="rounded-lg bg-zinc-900 border border-white/15 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400"
+                    >
+                      <option value="" ${!m.resultType ? 'selected' : ''}>Bez výsledku (neodohrané)</option>
+                      <option value="A" ${m.resultType === 'A' ? 'selected' : ''}>Výhra: ${nameA}</option>
+                      <option value="B" ${m.resultType === 'B' ? 'selected' : ''}>Výhra: ${nameB}</option>
+                      <option value="DRAW" ${m.resultType === 'DRAW' ? 'selected' : ''}>Remíza</option>
+                    </select>
+                    <input
+                      id="resultNote_${m.id}"
+                      type="text"
+                      value="${escapeHtml(m.resultNote || '')}"
+                      placeholder="Poznámka (napr. KO v 2. kole, body)"
+                      class="rounded-lg bg-zinc-900 border border-white/15 px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+                    />
+                    <button
+                      type="button"
+                      onclick="setMatchResult('${m.id}')"
+                      class="btn-gold px-4 py-2 rounded-lg text-xs uppercase tracking-wider shrink-0"
+                    >
+                      Uložiť výsledok
+                    </button>
+                  </div>
                 </div>
               `;
             })
@@ -1657,6 +1931,7 @@
       document.getElementById('statRegisteredFighters').textContent = String(state.fighters.length);
 
       renderMatches();
+      renderResults();
       renderWeightCategories();
       renderPublicFighters();
       renderAdminSection();
@@ -1666,10 +1941,9 @@
       loadState();
       switchView('zapasy');
       refreshCloudState(false);
-
-      document.addEventListener('contextmenu', (e) => {
-        e.preventDefault();
-      });
+      setInterval(() => {
+        refreshCloudState(false);
+      }, 20000);
 
       document.addEventListener('keydown', (e) => {
         const key = e.key.toLowerCase();
