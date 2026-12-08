@@ -523,7 +523,7 @@
               <span id="adminStatusBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
             </div>
             <p class="text-xs sm:text-sm text-zinc-400 mt-1">
-              Vytváranie zápasov, ručné pridávanie zápasníkov a odoberanie zápasov alebo bojovníkov.
+              Vytváranie zápasov, ručné pridávanie zápasníkov, úprava konta zápasníka a odoberanie zápasov alebo bojovníkov.
             </p>
           </div>
 
@@ -536,7 +536,7 @@
           </div>
           <h3 class="font-display text-3xl text-white">Režim organizátora je zamknutý</h3>
           <p class="text-sm text-zinc-400 mt-2">
-            Pre prístup k pridávaniu zápasov, ručnej registrácii a mazaniu zadaj prístupový PIN kód organizátora.
+            Pre prístup k pridávaniu zápasov, ručnej registrácii, úprave kont a mazaniu zadaj prístupový PIN kód organizátora.
           </p>
 
           <form onsubmit="handlePinUnlock(event)" class="mt-5 flex flex-col sm:flex-row items-center justify-center gap-2.5 max-w-sm mx-auto">
@@ -754,7 +754,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
                 <h3 class="font-display text-3xl text-white">Zaregistrovaní zápasníci</h3>
-                <p class="text-xs text-zinc-400">Viditeľné iba v režime správy. Odstránením zápasníka sa zmažú aj zápasy, v ktorých figuruje.</p>
+                <p class="text-xs text-zinc-400">Viditeľné iba v režime správy. Tu môžeš upraviť konto zápasníka alebo ho odstrániť.</p>
               </div>
               <button
                 type="button"
@@ -802,6 +802,7 @@
     </footer>
   </div>
 
+  <!-- Modálne okno na potvrdenie -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="rcf-panel max-w-md w-full p-6 border border-amber-400/25">
       <h3 id="confirmModalTitle" class="font-display text-3xl text-white">Potvrdiť akciu</h3>
@@ -822,6 +823,158 @@
           Potvrdiť
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modálne okno na úpravu konta zápasníka v správe -->
+  <div id="editFighterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="rcf-panel max-w-lg w-full p-6 border border-amber-400/30 my-8">
+      <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3 mb-4">
+        <h3 class="font-display text-3xl text-amber-300">Upraviť konto zápasníka</h3>
+        <button
+          type="button"
+          onclick="closeEditFighterModal()"
+          class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-zinc-300 transition"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="editFighterForm" onsubmit="handleEditFighterSubmit(event)" class="space-y-4">
+        <input id="editFighterId" type="hidden" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="editFighterName" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+              Meno / prezývka *
+            </label>
+            <input
+              id="editFighterName"
+              type="text"
+              required
+              class="w-full rounded-xl bg-black/70 border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+            />
+          </div>
+          <div>
+            <label for="editFighterContact" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+              Poznámka / kontakt
+            </label>
+            <input
+              id="editFighterContact"
+              type="text"
+              placeholder="Nepovinné"
+              class="w-full rounded-xl bg-black/70 border border-white/15 px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label for="editFighterHeight" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+              Výška (cm) *
+            </label>
+            <input
+              id="editFighterHeight"
+              type="number"
+              min="120"
+              max="240"
+              required
+              class="w-full rounded-xl bg-black/70 border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+            />
+          </div>
+          <div>
+            <label for="editFighterWeight" class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+              Váha (kg) *
+            </label>
+            <input
+              id="editFighterWeight"
+              type="number"
+              step="0.1"
+              min="35"
+              max="250"
+              required
+              oninput="updateWeightCategoryPreview('editFighterWeight', 'editCategoryPreview')"
+              class="w-full rounded-xl bg-black/70 border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400"
+            />
+          </div>
+          <div>
+            <span class="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-1.5">
+              Skóre (W-L-D)
+            </span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <input
+                id="editFighterWins"
+                type="number"
+                min="0"
+                max="999"
+                step="1"
+                title="Výhra"
+                class="w-full rounded-xl bg-black/70 border border-white/15 px-2 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+              />
+              <input
+                id="editFighterLosses"
+                type="number"
+                min="0"
+                max="999"
+                step="1"
+                title="Prehra"
+                class="w-full rounded-xl bg-black/70 border border-white/15 px-2 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+              />
+              <input
+                id="editFighterDraws"
+                type="number"
+                min="0"
+                max="999"
+                step="1"
+                title="Remíza"
+                class="w-full rounded-xl bg-black/70 border border-white/15 px-2 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-amber-500/10 border border-amber-400/25 px-3.5 py-2 flex items-center justify-between text-xs">
+          <span class="text-zinc-300">Váhová divízia:</span>
+          <span id="editCategoryPreview" class="font-bold text-amber-300">Zadaj váhu</span>
+        </div>
+
+        <div class="flex items-center gap-3 rounded-xl bg-black/50 border border-white/10 p-3">
+          <div class="w-16 h-16 rounded-lg bg-zinc-900 border border-white/10 overflow-hidden flex items-center justify-center shrink-0">
+            <img id="editFighterPhotoPreview" src="" alt="Náhľad" class="w-full h-full object-cover" />
+            <span id="editFighterPhotoPlaceholder" class="text-[10px] text-zinc-500 hidden">Foto</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <label for="editFighterPhoto" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-300 mb-1">
+              Zmeniť fotku (nepovinné)
+            </label>
+            <input
+              id="editFighterPhoto"
+              type="file"
+              accept="image/*"
+              onchange="handlePhotoInputChange(event, 'editFighterPhotoData', 'editFighterPhotoPreview', 'editFighterPhotoPlaceholder', 'editFighterPhotoMeta')"
+              class="block w-full text-xs text-zinc-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-white/15 file:text-white hover:file:bg-white/25 cursor-pointer"
+            />
+            <p id="editFighterPhotoMeta" class="text-[11px] text-zinc-400 mt-1 truncate">Ponechá sa aktuálna fotka, ak nevyberieš novú.</p>
+            <input id="editFighterPhotoData" type="hidden" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2.5">
+          <button
+            type="button"
+            onclick="closeEditFighterModal()"
+            class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-zinc-200 transition"
+          >
+            Zrušiť
+          </button>
+          <button
+            type="submit"
+            class="btn-gold px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider"
+          >
+            Uložiť zmeny
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1037,8 +1190,6 @@
           const remoteMatches = Array.isArray(data.matches) ? data.matches : [];
           const remoteUpdatedAt = Number(data?.updatedAt || 0);
 
-          // Ak je vzdialený zápis novší alebo majú zariadenia rozladený čas,
-          // berieme vzdialený zoznam ak existuje, inak zlučujeme položky z oboch strán
           const nextFighters =
             remoteFighters.length > 0 && remoteUpdatedAt > Number(state.updatedAt || 0)
               ? remoteFighters
@@ -1180,6 +1331,84 @@
       const modal = document.getElementById('confirmModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+    }
+
+    // Otvorí modálne okno na úpravu konta konkrétneho zápasníka
+    function openEditFighterModal(fighterId) {
+      if (!state.isAdmin) return;
+      const fighter = state.fighters.find((f) => f.id === fighterId);
+      if (!fighter) return;
+
+      document.getElementById('editFighterId').value = fighter.id;
+      document.getElementById('editFighterName').value = fighter.name || '';
+      document.getElementById('editFighterContact').value = fighter.contact || '';
+      document.getElementById('editFighterHeight').value = fighter.height || '';
+      document.getElementById('editFighterWeight').value = fighter.weight || '';
+
+      const scoreParts = String(fighter.score || '0-0-0').split('-');
+      document.getElementById('editFighterWins').value = parseInt(scoreParts[0], 10) || 0;
+      document.getElementById('editFighterLosses').value = parseInt(scoreParts[1], 10) || 0;
+      document.getElementById('editFighterDraws').value = parseInt(scoreParts[2], 10) || 0;
+
+      document.getElementById('editFighterPhotoData').value = fighter.photo || '';
+      document.getElementById('editFighterPhoto').value = '';
+      const prevImg = document.getElementById('editFighterPhotoPreview');
+      const ph = document.getElementById('editFighterPhotoPlaceholder');
+      if (fighter.photo) {
+        prevImg.src = fighter.photo;
+        prevImg.classList.remove('hidden');
+        ph.classList.add('hidden');
+      } else {
+        prevImg.src = '';
+        prevImg.classList.add('hidden');
+        ph.classList.remove('hidden');
+      }
+      document.getElementById('editFighterPhotoMeta').textContent = 'Ponechá sa aktuálna fotka, ak nevyberieš novú.';
+
+      updateWeightCategoryPreview('editFighterWeight', 'editCategoryPreview');
+
+      const modal = document.getElementById('editFighterModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditFighterModal() {
+      const modal = document.getElementById('editFighterModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleEditFighterSubmit(event) {
+      event.preventDefault();
+      if (!state.isAdmin) return;
+
+      const fighterId = document.getElementById('editFighterId').value;
+      const fighter = state.fighters.find((f) => f.id === fighterId);
+      if (!fighter) return;
+
+      const name = document.getElementById('editFighterName').value.trim();
+      const contact = document.getElementById('editFighterContact').value.trim();
+      const height = parseFloat(document.getElementById('editFighterHeight').value);
+      const weight = parseFloat(document.getElementById('editFighterWeight').value);
+      const score = formatWldScore('editFighterWins', 'editFighterLosses', 'editFighterDraws');
+      const photo = document.getElementById('editFighterPhotoData').value || fighter.photo;
+
+      if (!name || Number.isNaN(height) || Number.isNaN(weight)) {
+        showToast('Vyplň meno, výšku a váhu zápasníka.', 'error');
+        return;
+      }
+
+      fighter.name = name;
+      fighter.contact = contact;
+      fighter.height = height;
+      fighter.weight = weight;
+      fighter.score = score;
+      fighter.photo = photo;
+
+      saveState();
+      closeEditFighterModal();
+      showToast(`Údaje zápasníka "${name}" boli aktualizované.`, 'success');
+      renderAll();
     }
 
     // Prepína medzi záložkami Zápasy, Registrácia a Správa
@@ -1946,7 +2175,7 @@
           adminFightersEl.innerHTML = `<p class="text-sm text-zinc-500 italic">Zatiaľ nie sú zaregistrovaní žiadni zápasníci.</p>`;
         } else {
           adminFightersEl.innerHTML = `
-            <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[620px]">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[680px]">
               <thead>
                 <tr class="border-b border-white/15 text-[11px] uppercase tracking-wider text-zinc-400">
                   <th class="py-2.5 pr-3">Zápasník</th>
@@ -1972,14 +2201,23 @@
                         <td class="py-2.5 px-2 text-zinc-300">${escapeHtml(getWeightCategory(f.weight).label)}</td>
                         <td class="py-2.5 px-2 text-zinc-300">${escapeHtml(f.height)} cm / ${escapeHtml(f.weight)} kg</td>
                         <td class="py-2.5 px-2 font-mono text-zinc-200">${escapeHtml(f.score)}</td>
-                        <td class="py-2.5 pl-2 text-right">
-                          <button
-                            type="button"
-                            onclick="deleteFighter('${f.id}')"
-                            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-950/70 hover:bg-red-800/80 text-red-200 border border-red-500/30 transition"
-                          >
-                            Odstrániť
-                          </button>
+                        <td class="py-2.5 pl-2 text-right whitespace-nowrap">
+                          <div class="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onclick="openEditFighterModal('${f.id}')"
+                              class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/35 transition"
+                            >
+                              Upraviť
+                            </button>
+                            <button
+                              type="button"
+                              onclick="deleteFighter('${f.id}')"
+                              class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-950/70 hover:bg-red-800/80 text-red-200 border border-red-500/30 transition"
+                            >
+                              Odstrániť
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     `
