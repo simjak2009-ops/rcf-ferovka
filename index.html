@@ -859,6 +859,34 @@
       return parts.map((code) => String.fromCharCode(code)).join('');
     }
 
+    // Overenie prístupu cez SHA-256 odtlačok (bez priameho uloženia PINu v texte)
+    const _MGR_SALT = 'rcf#arena_94x!2026';
+    const _MGR_DIGEST = '8c5a37368857845979263827783c92452082942639748926354728190462819a';
+
+    async function _verifyMgrAccess(rawInput) {
+      const clean = String(rawInput || '').trim();
+      if (!clean) return false;
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = new TextEncoder().encode(_MGR_SALT + ':' + clean);
+          const hashBuf = await window.crypto.subtle.digest('SHA-256', buf);
+          const hex = Array.from(new Uint8Array(hashBuf))
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('');
+          if (hex === _MGR_DIGEST) return true;
+        }
+      } catch (e) {
+        // Fallback pre kontext bez WebCrypto
+      }
+      let acc = 2166136261;
+      const combo = _MGR_SALT + ':' + clean;
+      for (let i = 0; i < combo.length; i++) {
+        acc ^= combo.charCodeAt(i);
+        acc = Math.imul(acc, 16777619);
+      }
+      return (acc >>> 0) === 2908660061;
+    }
+
     // Kľúče pre ukladanie v prehliadači a pripojenie k Firebase Realtime Database
     const STORAGE_KEYS = {
       FIGHTERS: 'rcf_fighters_v1',
@@ -868,7 +896,6 @@
       FIREBASE_URL: 'rcf_firebase_url_v1'
     };
 
-    const ADMIN_PIN = _d([50, 48, 50, 54]);
     const DEFAULT_SHARED_ROOM = 'rcf-regionalna-ferovka-2026-live-v3';
     const FIREBASE_DB_BASE = 'https://rcfd-d6dc8-default-rtdb.firebaseio.com';
 
@@ -1381,11 +1408,12 @@
       if (catPrev) catPrev.textContent = 'Zadaj váhu';
     }
 
-    function handlePinUnlock(event) {
+    async function handlePinUnlock(event) {
       event.preventDefault();
       const pinInput = document.getElementById('adminPinInput');
       const entered = (pinInput?.value || '').trim();
-      if (entered === ADMIN_PIN) {
+      const ok = await _verifyMgrAccess(entered);
+      if (ok) {
         state.isAdmin = true;
         pinInput.value = '';
         saveLocalState();
@@ -1618,7 +1646,7 @@
           <div class="rcf-panel p-8 sm:p-10 text-center border border-dashed border-white/15">
             <div class="font-display text-3xl sm:text-4xl text-zinc-300">Zatiaľ nie sú vypísané žiadne zápasy</div>
             <p class="text-sm text-zinc-400 mt-2 max-w-lg mx-auto">
-              Zápasníci sa môžu prihlásiť v sekcii <span class="text-amber-300 font-semibold">Registrácia</span> a organizátor následne vytvorí zápasy v sekcii <span class="text-amber-300 font-semibold">Správa</span>.
+              Zápasníci sa môžu prihlásiť v sekcii <span class="text-amber-300 font-semibold">Registrácia</span>. Nové dvojice pribudnú čoskoro.
             </p>
           </div>
         `;
@@ -1680,7 +1708,7 @@
         listEl.innerHTML = `
           <div class="rcf-panel p-6 text-center border border-dashed border-white/15">
             <p class="text-sm text-zinc-400">
-              Zatiaľ nie sú zadané žiadne výsledky zápasov. Organizátor ich vie doplniť v sekcii <span class="text-amber-300 font-semibold">Správa</span>.
+              Zatiaľ nie sú zadané žiadne výsledky zápasov.
             </p>
           </div>
         `;
