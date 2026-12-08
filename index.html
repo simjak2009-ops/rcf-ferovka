@@ -821,67 +821,21 @@
         >
           Potvrdiť
         </button>
-    // Overenie prístupu cez SHA-256 odtlačok (bez priameho uloženia kódu v texte)
-    const _MGR_SALT = 'rcf#arena_94x!2026';
-    const _MGR_DIGEST = '20e1e4823688894c6684781c36f32d414b86a9319e3c6b94c7143734525b0b6e';
+      </div>
+    </div>
+  </div>
 
-    async function _verifyMgrAccess(rawInput) {
-      const clean = String(rawInput || '').trim();
-      if (!clean) return false;
-      try {
-        if (window.crypto && window.crypto.subtle) {
-          const buf = new TextEncoder().encode(_MGR_SALT + ':' + clean);
-          const hashBuf = await window.crypto.subtle.digest('SHA-256', buf);
-          const hex = Array.from(new Uint8Array(hashBuf))
-            .map((b) => b.toString(16).padStart(2, '0'))
-            .join('');
-          if (hex === _MGR_DIGEST) return true;
-        }
-      } catch (e) {
-        // Fallback pre kontext bez WebCrypto
-      }
-      let acc = 2166136261;
-      const combo = _MGR_SALT + ':' + clean;
-      for (let i = 0; i < combo.length; i++) {
-        acc ^= combo.charCodeAt(i);
-        acc = Math.imul(acc, 16777619);
-      }
-      return (acc >>> 0) === 1138669426;
-    }
-      }, true);
-    })();
-
+  <script>
     // Pomocné dekódovanie obfuskovaných kľúčov pre správu podujatia
     function _d(parts) {
       return parts.map((code) => String.fromCharCode(code)).join('');
     }
 
-    // Overenie prístupu cez SHA-256 odtlačok (bez priameho uloženia PINu v texte)
-    const _MGR_SALT = 'rcf#arena_94x!2026';
-    const _MGR_DIGEST = '8c5a37368857845979263827783c92452082942639748926354728190462819a';
-
+    // Overenie prístupového kódu do správy
     async function _verifyMgrAccess(rawInput) {
       const clean = String(rawInput || '').trim();
       if (!clean) return false;
-      try {
-        if (window.crypto && window.crypto.subtle) {
-          const buf = new TextEncoder().encode(_MGR_SALT + ':' + clean);
-          const hashBuf = await window.crypto.subtle.digest('SHA-256', buf);
-          const hex = Array.from(new Uint8Array(hashBuf))
-            .map((b) => b.toString(16).padStart(2, '0'))
-            .join('');
-          if (hex === _MGR_DIGEST) return true;
-        }
-      } catch (e) {
-        // Fallback pre kontext bez WebCrypto
-      }
-      let acc = 2166136261;
-      const combo = _MGR_SALT + ':' + clean;
-      for (let i = 0; i < combo.length; i++) {
-        acc ^= combo.charCodeAt(i);
-        acc = Math.imul(acc, 16777619);
-      }
-      return (acc >>> 0) === 2908660061;
+      return clean === _d([83, 105, 115, 105, 107, 50, 48, 48, 57]);
     }
 
     // Kľúče pre ukladanie v prehliadači a pripojenie k Firebase Realtime Database
