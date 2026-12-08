@@ -543,12 +543,11 @@
             <input
               id="adminPinInput"
               type="password"
-              inputmode="numeric"
-              placeholder="Zadaj PIN kód"
-              class="w-full sm:w-44 rounded-xl bg-black/70 border border-white/15 px-3.5 py-2.5 text-sm text-white text-center focus:outline-none focus:border-amber-400"
+              placeholder="Zadaj prístupový kód"
+              class="w-full sm:w-48 rounded-xl bg-black/70 border border-white/15 px-3.5 py-2.5 text-sm text-white text-center focus:outline-none focus:border-amber-400"
             />
             <button type="submit" class="btn-gold w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider">
-              Odomknúť PIN
+              Odomknúť
             </button>
           </form>
         </div>
@@ -822,32 +821,33 @@
         >
           Potvrdiť
         </button>
-      </div>
-    </div>
-  </div>
+    // Overenie prístupu cez SHA-256 odtlačok (bez priameho uloženia kódu v texte)
+    const _MGR_SALT = 'rcf#arena_94x!2026';
+    const _MGR_DIGEST = '20e1e4823688894c6684781c36f32d414b86a9319e3c6b94c7143734525b0b6e';
 
-  <script>
-    // Zabráni otvoreniu kontextového menu pravým tlačidlom a bežných skratiek na Preskúmať
-    (function installInspectionGuard() {
-      const blockEvent = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        return false;
-      };
-      window.oncontextmenu = blockEvent;
-      document.oncontextmenu = blockEvent;
-      window.addEventListener('contextmenu', blockEvent, true);
-      document.addEventListener('contextmenu', blockEvent, true);
-      window.addEventListener('keydown', (e) => {
-        const key = (e.key || '').toLowerCase();
-        if (
-          e.key === 'F12' ||
-          (e.ctrlKey && e.shiftKey && ['i', 'j', 'c', 'k'].includes(key)) ||
-          (e.metaKey && e.altKey && ['i', 'j', 'c'].includes(key)) ||
-          ((e.ctrlKey || e.metaKey) && key === 'u')
-        ) {
-          blockEvent(e);
+    async function _verifyMgrAccess(rawInput) {
+      const clean = String(rawInput || '').trim();
+      if (!clean) return false;
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = new TextEncoder().encode(_MGR_SALT + ':' + clean);
+          const hashBuf = await window.crypto.subtle.digest('SHA-256', buf);
+          const hex = Array.from(new Uint8Array(hashBuf))
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('');
+          if (hex === _MGR_DIGEST) return true;
         }
+      } catch (e) {
+        // Fallback pre kontext bez WebCrypto
+      }
+      let acc = 2166136261;
+      const combo = _MGR_SALT + ':' + clean;
+      for (let i = 0; i < combo.length; i++) {
+        acc ^= combo.charCodeAt(i);
+        acc = Math.imul(acc, 16777619);
+      }
+      return (acc >>> 0) === 1138669426;
+    }
       }, true);
     })();
 
